@@ -1,0 +1,639 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ page_title }} | Universal Dashboard Studio
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+
+    .page-header-row .page-heading {
+        margin-bottom: 0;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+
+    .btn-secondary {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: #f8fafc;
+    }
+
+    .btn-danger {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+        background: #fee2e2;
+    }
+
+    .btn-sm {
+        padding: 6px 11px;
+        font-size: 13px;
+    }
+
+    .alert-banner {
+        display: none;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        border: 1px solid transparent;
+    }
+
+    .alert-banner.visible {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .alert-success {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #065f46;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .connections-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .connections-table th,
+    .connections-table td {
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .connections-table th {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+        background: #f8fafc;
+    }
+
+    .connections-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .badge-success {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .badge-failed {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .badge-neutral {
+        background: #f1f5f9;
+        color: var(--text-secondary);
+    }
+
+    .actions-cell {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .muted-text {
+        color: var(--text-secondary);
+        font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-backdrop.open {
+        display: flex;
+    }
+
+    .modal-card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-size: 14px;
+        font-family: inherit;
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: 2px solid var(--primary-light);
+        border-color: var(--primary);
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header-row">
+    <div class="page-heading">
+        <h1>{{ page_title }}</h1>
+        <p>{{ description }}</p>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="btn-add-connection">
+        + Add Connection
+    </button>
+</div>
+
+<div id="alert-banner" class="alert-banner" role="status" aria-live="polite">
+    <span id="alert-message"></span>
+    <button type="button" class="modal-close" id="alert-close" aria-label="Close">&times;</button>
+</div>
+
+<section class="panel">
+    <div id="loading-state" class="empty-state">
+        <p>Loading connections...</p>
+    </div>
+
+    <div id="empty-state" class="empty-state" style="display: none;">
+        <div class="placeholder-icon">{{ page_icon }}</div>
+        <h2>No database connections yet</h2>
+        <p>Add an external read-only database connection to start exploring schemas and extracting data.</p>
+        <button type="button" class="btn btn-primary" id="btn-add-empty">
+            + Add Connection
+        </button>
+    </div>
+
+    <div id="table-container" class="table-wrapper" style="display: none;">
+        <table class="connections-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Engine</th>
+                    <th>Host &amp; Database</th>
+                    <th>Username</th>
+                    <th>Last Test</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="connections-tbody"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Modal Add / Edit Connection -->
+<div class="modal-backdrop" id="connection-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+            <h2 id="modal-title">Add Connection</h2>
+            <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="connection-form">
+            <input type="hidden" id="conn-id">
+
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="conn-name">Connection Name</label>
+                    <input type="text" id="conn-name" required placeholder="e.g. Production Sales DB">
+                </div>
+
+                <div class="form-group">
+                    <label for="conn-engine">Engine</label>
+                    <select id="conn-engine" required>
+                        {% for value, label in engine_choices %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="conn-port">Port</label>
+                    <input type="number" id="conn-port" required min="1" max="65535" value="5432">
+                </div>
+
+                <div class="form-group full">
+                    <label for="conn-host">Host</label>
+                    <input type="text" id="conn-host" required placeholder="localhost or db.company.internal">
+                </div>
+
+                <div class="form-group">
+                    <label for="conn-database">Database Name</label>
+                    <input type="text" id="conn-database" required placeholder="analytics_source">
+                </div>
+
+                <div class="form-group">
+                    <label for="conn-username">Username</label>
+                    <input type="text" id="conn-username" required placeholder="readonly_user">
+                </div>
+
+                <div class="form-group full">
+                    <label for="conn-password">
+                        Password <span id="password-hint" class="muted-text" style="display: none;">(kosongkan jika tidak ingin mengubah)</span>
+                    </label>
+                    <input type="password" id="conn-password" autocomplete="new-password" placeholder="••••••••">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-save-connection">Save Connection</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const API_BASE = "/api/v1/connections/";
+    const DEFAULT_PORTS = {
+        postgresql: 5432,
+        mysql: 3306,
+        mssql: 1433,
+        oracle: 1521,
+    };
+
+    const loadingState = document.getElementById("loading-state");
+    const emptyState = document.getElementById("empty-state");
+    const tableContainer = document.getElementById("table-container");
+    const tbody = document.getElementById("connections-tbody");
+
+    const alertBanner = document.getElementById("alert-banner");
+    const alertMessage = document.getElementById("alert-message");
+    const alertClose = document.getElementById("alert-close");
+
+    const modal = document.getElementById("connection-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const form = document.getElementById("connection-form");
+    const passwordHint = document.getElementById("password-hint");
+    const passwordInput = document.getElementById("conn-password");
+    const engineSelect = document.getElementById("conn-engine");
+    const portInput = document.getElementById("conn-port");
+    const saveBtn = document.getElementById("btn-save-connection");
+
+    const testStatusMap = {};
+    let connectionsCache = [];
+
+    function getCookie(name) {
+        const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+        return match ? decodeURIComponent(match[2]) : "";
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function showAlert(message, type = "success") {
+        alertMessage.textContent = message;
+        alertBanner.className = `alert-banner visible ${type === "success" ? "alert-success" : "alert-error"}`;
+    }
+
+    function hideAlert() {
+        alertBanner.className = "alert-banner";
+    }
+
+    async function apiFetch(url, options = {}) {
+        const headers = {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+            ...(options.headers || {}),
+        };
+        const res = await fetch(url, { ...options, headers });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const msg = body?.error?.message || `Request failed (${res.status})`;
+            throw new Error(msg);
+        }
+        return body;
+    }
+
+    function renderConnections() {
+        loadingState.style.display = "none";
+        if (connectionsCache.length === 0) {
+            tableContainer.style.display = "none";
+            emptyState.style.display = "block";
+            return;
+        }
+
+        emptyState.style.display = "none";
+        tableContainer.style.display = "block";
+
+        tbody.innerHTML = connectionsCache.map((conn) => {
+            const testInfo = testStatusMap[conn.id];
+            let testBadge = '<span class="badge badge-neutral">Not tested</span>';
+            if (testInfo) {
+                if (testInfo.success) {
+                    testBadge = `<span class="badge badge-success">Connected (${escapeHtml(testInfo.latency_ms)} ms)</span>`;
+                } else {
+                    testBadge = `<span class="badge badge-failed" title="${escapeHtml(testInfo.message)}">Failed</span>`;
+                }
+            }
+
+            return `
+                <tr data-id="${escapeHtml(conn.id)}">
+                    <td><strong>${escapeHtml(conn.name)}</strong></td>
+                    <td><span class="badge">${escapeHtml(conn.engine.toUpperCase())}</span></td>
+                    <td>
+                        <div>${escapeHtml(conn.host)}:${escapeHtml(conn.port)}</div>
+                        <div class="muted-text">DB: ${escapeHtml(conn.database)}</div>
+                    </td>
+                    <td>${escapeHtml(conn.username)}</td>
+                    <td>${testBadge}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="btn btn-secondary btn-sm" data-action="test" data-id="${escapeHtml(conn.id)}">Test</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(conn.id)}">Edit</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(conn.id)}">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function loadConnections() {
+        try {
+            const body = await apiFetch(API_BASE);
+            connectionsCache = body.data || [];
+            renderConnections();
+        } catch (err) {
+            loadingState.style.display = "none";
+            showAlert(err.message, "error");
+        }
+    }
+
+    function openModal(conn = null) {
+        form.reset();
+        document.getElementById("conn-id").value = conn ? conn.id : "";
+
+        if (conn) {
+            modalTitle.textContent = "Edit Connection";
+            document.getElementById("conn-name").value = conn.name;
+            engineSelect.value = conn.engine;
+            document.getElementById("conn-host").value = conn.host;
+            portInput.value = conn.port;
+            document.getElementById("conn-database").value = conn.database;
+            document.getElementById("conn-username").value = conn.username;
+            passwordInput.required = false;
+            passwordHint.style.display = "inline";
+        } else {
+            modalTitle.textContent = "Add Connection";
+            engineSelect.value = "postgresql";
+            portInput.value = DEFAULT_PORTS.postgresql;
+            passwordInput.required = true;
+            passwordHint.style.display = "none";
+        }
+
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+    }
+
+    engineSelect.addEventListener("change", () => {
+        if (!document.getElementById("conn-id").value) {
+            portInput.value = DEFAULT_PORTS[engineSelect.value] || 5432;
+        }
+    });
+
+    document.getElementById("btn-add-connection").addEventListener("click", () => openModal(null));
+    document.getElementById("btn-add-empty").addEventListener("click", () => openModal(null));
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
+    alertClose.addEventListener("click", hideAlert);
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("conn-id").value;
+        const payload = {
+            name: document.getElementById("conn-name").value.trim(),
+            engine: engineSelect.value,
+            host: document.getElementById("conn-host").value.trim(),
+            port: parseInt(portInput.value, 10),
+            database: document.getElementById("conn-database").value.trim(),
+            username: document.getElementById("conn-username").value.trim(),
+        };
+
+        const password = passwordInput.value;
+        if (password || !id) {
+            payload.password = password;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        try {
+            if (id) {
+                await apiFetch(`${API_BASE}${id}/`, {
+                    method: "PATCH",
+                    body: JSON.stringify(payload),
+                });
+                showAlert("Connection updated successfully.", "success");
+            } else {
+                await apiFetch(API_BASE, {
+                    method: "POST",
+                    body: JSON.stringify(payload),
+                });
+                showAlert("Connection created successfully.", "success");
+            }
+            closeModal();
+            await loadConnections();
+        } catch (err) {
+            showAlert(err.message, "error");
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Connection";
+        }
+    });
+
+    tbody.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const conn = connectionsCache.find((c) => c.id === id);
+        if (!conn) return;
+
+        if (action === "edit") {
+            openModal(conn);
+            return;
+        }
+
+        if (action === "delete") {
+            if (!confirm(`Delete connection "${conn.name}"?`)) return;
+            try {
+                await apiFetch(`${API_BASE}${id}/`, { method: "DELETE" });
+                showAlert(`Connection "${conn.name}" deleted.`, "success");
+                await loadConnections();
+            } catch (err) {
+                showAlert(err.message, "error");
+            }
+            return;
+        }
+
+        if (action === "test") {
+            btn.disabled = true;
+            btn.textContent = "Testing...";
+            try {
+                const body = await apiFetch(`${API_BASE}${id}/test/`, { method: "POST" });
+                const result = body.data;
+                testStatusMap[id] = result;
+                renderConnections();
+                showAlert(
+                    `${conn.name}: ${result.message}`,
+                    result.success ? "success" : "error"
+                );
+            } catch (err) {
+                showAlert(err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Test";
+            }
+        }
+    });
+
+    loadConnections();
+})();
+</script>
+{% endblock %}

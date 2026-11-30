@@ -8,8 +8,8 @@ from django.urls import reverse
 
 from apps.connections.models import Connection, ConnectionLog
 from apps.connections.services import decrypt_password
-from apps.connections.services.adapters.base import TestConnectionResult
-from apps.connections.services.adapters.exceptions import ConnectionTestError
+from apps.connections.services.adapters.base import ColumnInfo, TestConnectionResult
+from apps.connections.services.adapters.exceptions import ConnectionTestError, SchemaFetchError
 
 User = get_user_model()
 
@@ -161,3 +161,96 @@ class ConnectionCrudApiTests(TestCase):
         # 3. Ownership check
         self.client.force_login(self.other_user)
         self.assertEqual(self.client.post(test_url).status_code, 404)
+
+
+class ConnectionUiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="leni_ui", password="secret")
+
+    def test_connections_page_requires_login(self):
+        res = self.client.get("/connections/")
+        self.assertEqual(res.status_code, 302)
+        self.assertIn("/admin/login/", res["Location"])
+
+    def test_connections_page_renders_when_authenticated(self):
+        self.client.force_login(self.user)
+        res = self.client.get("/connections/")
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Database Connections")
+        self.assertContains(res, "+ Add Connection")
+
+    def test_explorer_page_requires_login(self):
+        res = self.client.get("/explorer/")
+        self.assertEqual(res.status_code, 302)
+        self.assertIn("/admin/login/", res["Location"])
+
+    def test_explorer_page_renders_when_authenticated(self):
+        self.client.force_login(self.user)
+        res = self.client.get("/explorer/")
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Database Explorer")
+        self.assertContains(res, "Select Connection")
+
+
+class ExplorerApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="leni_exp", password="secret")
+        self.other_user = User.objects.create_user(username="other_exp", password="secret")
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse("connections:list-create"),
+            data=json.dumps({
+                "name": "Explorer PG",
+                "engine": "postgresql",
+                "host": "localhost",
+                "port": 5432,
+                "database": "db_exp",
+                "username": "u1",
+                "password": "p1",
+            }),
+            content_type="application/json",
+        )
+        self.conn_id = uuid.UUID(res.json()["data"]["id"])
+
+    def test_schemas_tables_columns_api(self):
+        mock_adapter = MagicMock()
+        mock_adapter.get_schemas.return_value = ["public", "sales"]
+        mock_adapter.get_tables.return_value = ["orders", "customers"]
+        mock_adapter.get_columns.return_value = [
+            ColumnInfo("id", "integer", False),
+            ColumnInfo("total", "numeric", True),
+        ]
+
+        with patch("apps.connections.views.get_connection_adapter", return_value=mock_adapter):
+            s_res = self.client.get(reverse("connections:schemas", args=[self.conn_id]))
+            self.assertEqual(s_res.status_code, 200)
+            self.assertEqual(s_res.json()["data"]["schemas"], ["public", "sales"])
+
+            t_res = self.client.get(reverse("connections:tables", args=[self.conn_id, "sales"]))
+            self.assertEqual(t_res.status_code, 200)
+            self.assertEqual(t_res.json()["data"]["tables"], ["orders", "customers"])
+
+            c_res = self.client.get(
+                reverse("connections:columns", args=[self.conn_id, "sales", "orders"])
+            )
+            self.assertEqual(c_res.status_code, 200)
+            self.assertEqual(
+                c_res.json()["data"]["columns"],
+                [
+                    {"name": "id", "data_type": "integer", "nullable": False},
+                    {"name": "total", "data_type": "numeric", "nullable": True},
+                ],
+            )
+
+    def test_schema_fetch_error_returns_502(self):
+        mock_adapter = MagicMock()
+        mock_adapter.get_schemas.side_effect = SchemaFetchError("Connection refused")
+        with patch("apps.connections.views.get_connection_adapter", return_value=mock_adapter):
+            res = self.client.get(reverse("connections:schemas", args=[self.conn_id]))
+        self.assertEqual(res.status_code, 502)
+        self.assertEqual(res.json()["error"]["code"], "SCHEMA_FETCH_ERROR")
+
+    def test_explorer_ownership_isolation(self):
+        self.client.force_login(self.other_user)
+        res = self.client.get(reverse("connections:schemas", args=[self.conn_id]))
+        self.assertEqual(res.status_code, 404)

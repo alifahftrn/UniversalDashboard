@@ -5,16 +5,21 @@ from functools import wraps
 from typing import Any
 
 from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
 from apps.connections.models import Connection
+from apps.core.views import get_page_context
 from apps.connections.services import (
     ConnectionEncryptionError,
     create_connection,
     delete_connection,
+    get_connection_adapter,
     run_test_connection,
     update_connection,
 )
+from apps.connections.services.adapters import AdapterError, SchemaFetchError
 
 
 def _error_response(code: str, message: str, status: int) -> JsonResponse:
@@ -164,8 +169,6 @@ def connection_list_create(request):
     return JsonResponse({"data": _serialize_connection(connection)}, status=201)
 
 
-@_api_login_required
-@require_http_methods(["GET", "PATCH", "DELETE"])
 def connection_detail(request, connection_id):
     """
     GET    /api/v1/connections/<id>/ -> Detail koneksi.
@@ -202,6 +205,106 @@ def connection_test(request, connection_id):
             }
         }
     )
+
+
+@ensure_csrf_cookie
+def connections_page(request):
+    """
+    GET /connections/ -> Halaman UI Database Connections (menggantikan placeholder).
+    """
+    if not request.user.is_authenticated:
+        return redirect(f"/admin/login/?next={request.path}")
+
+    context = get_page_context("database-connections")
+    context["engine_choices"] = Connection.Engine.choices
+    return render(request, "connections/index.html", context)
+
+
+@_api_login_required
+@require_http_methods(["GET"])
+def connection_schemas(request, connection_id):
+    """GET /api/v1/connections/<id>/schemas/ -> Daftar schema pada koneksi."""
+    connection = Connection.objects.filter(id=connection_id, owner=request.user).first()
+    if connection is None:
+        return _error_response("NOT_FOUND", "Koneksi tidak ditemukan.", status=404)
+
+    try:
+        adapter = get_connection_adapter(connection)
+        schemas = adapter.get_schemas()
+    except SchemaFetchError as exc:
+        return _error_response("SCHEMA_FETCH_ERROR", str(exc), status=502)
+    except (AdapterError, ConnectionEncryptionError) as exc:
+        return _error_response("ADAPTER_ERROR", str(exc), status=400)
+
+    return JsonResponse({
+        "data": {
+            "connection_id": str(connection.id),
+            "schemas": schemas,
+        }
+    })
+
+
+@_api_login_required
+@require_http_methods(["GET"])
+def connection_tables(request, connection_id, schema_name):
+    """GET /api/v1/connections/<id>/schemas/<schema>/tables/ -> Daftar tabel."""
+    connection = Connection.objects.filter(id=connection_id, owner=request.user).first()
+    if connection is None:
+        return _error_response("NOT_FOUND", "Koneksi tidak ditemukan.", status=404)
+
+    try:
+        adapter = get_connection_adapter(connection)
+        tables = adapter.get_tables(schema_name)
+    except SchemaFetchError as exc:
+        return _error_response("SCHEMA_FETCH_ERROR", str(exc), status=502)
+    except (AdapterError, ConnectionEncryptionError) as exc:
+        return _error_response("ADAPTER_ERROR", str(exc), status=400)
+
+    return JsonResponse({
+        "data": {
+            "connection_id": str(connection.id),
+            "schema": schema_name,
+            "tables": tables,
+        }
+    })
+
+
+@_api_login_required
+@require_http_methods(["GET"])
+def connection_columns(request, connection_id, schema_name, table_name):
+    """GET /api/v1/connections/<id>/schemas/<schema>/tables/<table>/columns/ -> Daftar kolom."""
+    connection = Connection.objects.filter(id=connection_id, owner=request.user).first()
+    if connection is None:
+        return _error_response("NOT_FOUND", "Koneksi tidak ditemukan.", status=404)
+
+    try:
+        adapter = get_connection_adapter(connection)
+        columns = adapter.get_columns(schema_name, table_name)
+    except SchemaFetchError as exc:
+        return _error_response("SCHEMA_FETCH_ERROR", str(exc), status=502)
+    except (AdapterError, ConnectionEncryptionError) as exc:
+        return _error_response("ADAPTER_ERROR", str(exc), status=400)
+
+    return JsonResponse({
+        "data": {
+            "connection_id": str(connection.id),
+            "schema": schema_name,
+            "table": table_name,
+            "columns": [col.to_dict() for col in columns],
+        }
+    })
+
+
+@ensure_csrf_cookie
+def explorer_page(request):
+    """
+    GET /explorer/ -> Halaman UI Database Explorer (menggantikan placeholder).
+    """
+    if not request.user.is_authenticated:
+        return redirect(f"/admin/login/?next={request.path}")
+
+    context = get_page_context("database-explorer")
+    return render(request, "connections/explorer.html", context)
 
     if request.method == "DELETE":
         delete_connection(connection)
@@ -301,3 +404,103 @@ def connection_test(request, connection_id):
             }
         }
     )
+
+
+@ensure_csrf_cookie
+def connections_page(request):
+    """
+    GET /connections/ -> Halaman UI Database Connections (menggantikan placeholder).
+    """
+    if not request.user.is_authenticated:
+        return redirect(f"/admin/login/?next={request.path}")
+
+    context = get_page_context("database-connections")
+    context["engine_choices"] = Connection.Engine.choices
+    return render(request, "connections/index.html", context)
+
+
+@_api_login_required
+@require_http_methods(["GET"])
+def connection_schemas(request, connection_id):
+    """GET /api/v1/connections/<id>/schemas/ -> Daftar schema pada koneksi."""
+    connection = Connection.objects.filter(id=connection_id, owner=request.user).first()
+    if connection is None:
+        return _error_response("NOT_FOUND", "Koneksi tidak ditemukan.", status=404)
+
+    try:
+        adapter = get_connection_adapter(connection)
+        schemas = adapter.get_schemas()
+    except SchemaFetchError as exc:
+        return _error_response("SCHEMA_FETCH_ERROR", str(exc), status=502)
+    except (AdapterError, ConnectionEncryptionError) as exc:
+        return _error_response("ADAPTER_ERROR", str(exc), status=400)
+
+    return JsonResponse({
+        "data": {
+            "connection_id": str(connection.id),
+            "schemas": schemas,
+        }
+    })
+
+
+@_api_login_required
+@require_http_methods(["GET"])
+def connection_tables(request, connection_id, schema_name):
+    """GET /api/v1/connections/<id>/schemas/<schema>/tables/ -> Daftar tabel."""
+    connection = Connection.objects.filter(id=connection_id, owner=request.user).first()
+    if connection is None:
+        return _error_response("NOT_FOUND", "Koneksi tidak ditemukan.", status=404)
+
+    try:
+        adapter = get_connection_adapter(connection)
+        tables = adapter.get_tables(schema_name)
+    except SchemaFetchError as exc:
+        return _error_response("SCHEMA_FETCH_ERROR", str(exc), status=502)
+    except (AdapterError, ConnectionEncryptionError) as exc:
+        return _error_response("ADAPTER_ERROR", str(exc), status=400)
+
+    return JsonResponse({
+        "data": {
+            "connection_id": str(connection.id),
+            "schema": schema_name,
+            "tables": tables,
+        }
+    })
+
+
+@_api_login_required
+@require_http_methods(["GET"])
+def connection_columns(request, connection_id, schema_name, table_name):
+    """GET /api/v1/connections/<id>/schemas/<schema>/tables/<table>/columns/ -> Daftar kolom."""
+    connection = Connection.objects.filter(id=connection_id, owner=request.user).first()
+    if connection is None:
+        return _error_response("NOT_FOUND", "Koneksi tidak ditemukan.", status=404)
+
+    try:
+        adapter = get_connection_adapter(connection)
+        columns = adapter.get_columns(schema_name, table_name)
+    except SchemaFetchError as exc:
+        return _error_response("SCHEMA_FETCH_ERROR", str(exc), status=502)
+    except (AdapterError, ConnectionEncryptionError) as exc:
+        return _error_response("ADAPTER_ERROR", str(exc), status=400)
+
+    return JsonResponse({
+        "data": {
+            "connection_id": str(connection.id),
+            "schema": schema_name,
+            "table": table_name,
+            "columns": [col.to_dict() for col in columns],
+        }
+    })
+
+
+@ensure_csrf_cookie
+def explorer_page(request):
+    """
+    GET /explorer/ -> Halaman UI Database Explorer (menggantikan placeholder).
+    """
+    if not request.user.is_authenticated:
+        return redirect(f"/admin/login/?next={request.path}")
+
+    context = get_page_context("database-explorer")
+    return render(request, "connections/explorer.html", context)

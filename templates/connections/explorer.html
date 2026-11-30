@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ page_title }} | Universal Dashboard Studio
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .explorer-toolbar {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .toolbar-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 280px;
+        flex: 1;
+        max-width: 440px;
+    }
+
+    .toolbar-field label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .toolbar-field select {
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-size: 14px;
+        font-family: inherit;
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 500;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+        background: #f8fafc;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .alert-banner {
+        display: none;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .alert-banner.visible {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .alert-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+        color: inherit;
+    }
+
+    .explorer-grid {
+        display: grid;
+        grid-template-columns: 260px 300px 1fr;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .explorer-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        min-height: 420px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .explorer-panel-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .explorer-panel-header h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .count-pill {
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .explorer-list {
+        list-style: none;
+        margin: 0;
+        padding: 8px;
+        overflow-y: auto;
+        max-height: 520px;
+    }
+
+    .explorer-item {
+        width: 100%;
+        text-align: left;
+        padding: 9px 12px;
+        margin-bottom: 3px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        font-size: 14px;
+        font-family: inherit;
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        word-break: break-word;
+    }
+
+    .explorer-item:hover {
+        background: #f1f5f9;
+    }
+
+    .explorer-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .panel-placeholder {
+        padding: 36px 20px;
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .columns-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .columns-table th,
+    .columns-table td {
+        padding: 11px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .columns-table th {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+        background: #f8fafc;
+    }
+
+    .columns-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .type-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #334155;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+    }
+
+    .nullable-yes {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .nullable-no {
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 1100px) {
+        .explorer-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .explorer-panel {
+            min-height: 200px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>{{ page_title }}</h1>
+    <p>{{ description }}</p>
+</div>
+
+<div class="explorer-toolbar">
+    <div class="toolbar-field">
+        <label for="connection-select">Select Connection</label>
+        <select id="connection-select">
+            <option value="">-- Loading connections --</option>
+        </select>
+    </div>
+
+    <button type="button" class="btn" id="btn-refresh-schemas" disabled>
+        Refresh Schemas
+    </button>
+</div>
+
+<div id="alert-banner" class="alert-banner" role="status" aria-live="polite">
+    <span id="alert-message"></span>
+    <button type="button" class="alert-close" id="alert-close" aria-label="Close">&times;</button>
+</div>
+
+<div class="explorer-grid">
+    <!-- Panel 1: Schemas -->
+    <section class="explorer-panel">
+        <div class="explorer-panel-header">
+            <h2>Schemas</h2>
+            <span class="count-pill" id="schema-count">0</span>
+        </div>
+        <div id="schemas-body">
+            <div class="panel-placeholder">Select a connection to load schemas.</div>
+        </div>
+    </section>
+
+    <!-- Panel 2: Tables -->
+    <section class="explorer-panel">
+        <div class="explorer-panel-header">
+            <h2>Tables &amp; Views</h2>
+            <span class="count-pill" id="table-count">0</span>
+        </div>
+        <div id="tables-body">
+            <div class="panel-placeholder">Select a schema to view tables.</div>
+        </div>
+    </section>
+
+    <!-- Panel 3: Columns -->
+    <section class="explorer-panel">
+        <div class="explorer-panel-header">
+            <h2 id="columns-title">Columns</h2>
+            <span class="count-pill" id="column-count">0</span>
+        </div>
+        <div id="columns-body">
+            <div class="panel-placeholder">Select a table to inspect its columns.</div>
+        </div>
+    </section>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const API_BASE = "/api/v1/connections/";
+
+    const connectionSelect = document.getElementById("connection-select");
+    const refreshBtn = document.getElementById("btn-refresh-schemas");
+    const alertBanner = document.getElementById("alert-banner");
+    const alertMessage = document.getElementById("alert-message");
+    const alertClose = document.getElementById("alert-close");
+
+    const schemasBody = document.getElementById("schemas-body");
+    const tablesBody = document.getElementById("tables-body");
+    const columnsBody = document.getElementById("columns-body");
+
+    const schemaCount = document.getElementById("schema-count");
+    const tableCount = document.getElementById("table-count");
+    const columnCount = document.getElementById("column-count");
+    const columnsTitle = document.getElementById("columns-title");
+
+    let selectedConnectionId = "";
+    let selectedSchema = "";
+    let selectedTable = "";
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function showAlert(message) {
+        alertMessage.textContent = message;
+        alertBanner.classList.add("visible");
+    }
+
+    function hideAlert() {
+        alertBanner.classList.remove("visible");
+    }
+
+    async function apiGet(url) {
+        const res = await fetch(url);
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            throw new Error(body?.error?.message || `Request failed (${res.status})`);
+        }
+        return body.data;
+    }
+
+    function resetTables() {
+        selectedSchema = "";
+        tableCount.textContent = "0";
+        tablesBody.innerHTML = '<div class="panel-placeholder">Select a schema to view tables.</div>';
+        resetColumns();
+    }
+
+    function resetColumns() {
+        selectedTable = "";
+        columnCount.textContent = "0";
+        columnsTitle.textContent = "Columns";
+        columnsBody.innerHTML = '<div class="panel-placeholder">Select a table to inspect its columns.</div>';
+    }
+
+    async function loadConnections() {
+        try {
+            const connections = await apiGet(API_BASE);
+            if (!connections.length) {
+                connectionSelect.innerHTML = '<option value="">-- No active connections --</option>';
+                return;
+            }
+
+            connectionSelect.innerHTML = [
+                '<option value="">-- Choose a connection --</option>',
+                ...connections.map((c) =>
+                    `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.engine.toUpperCase())})</option>`
+                ),
+            ].join("");
+
+            const params = new URLSearchParams(window.location.search);
+            const preselected = params.get("connection_id");
+            if (preselected && connections.some((c) => c.id === preselected)) {
+                connectionSelect.value = preselected;
+                await onConnectionChange(preselected);
+            }
+        } catch (err) {
+            connectionSelect.innerHTML = '<option value="">-- Failed to load --</option>';
+            showAlert(err.message);
+        }
+    }
+
+    async function onConnectionChange(connId) {
+        hideAlert();
+        selectedConnectionId = connId;
+        refreshBtn.disabled = !connId;
+        resetTables();
+
+        if (!connId) {
+            schemaCount.textContent = "0";
+            schemasBody.innerHTML = '<div class="panel-placeholder">Select a connection to load schemas.</div>';
+            return;
+        }
+
+        schemasBody.innerHTML = '<div class="panel-placeholder">Loading schemas...</div>';
+        try {
+            const data = await apiGet(`${API_BASE}${encodeURIComponent(connId)}/schemas/`);
+            const schemas = data.schemas || [];
+            schemaCount.textContent = String(schemas.length);
+
+            if (!schemas.length) {
+                schemasBody.innerHTML = '<div class="panel-placeholder">No schemas found.</div>';
+                return;
+            }
+
+            schemasBody.innerHTML = `<ul class="explorer-list">${
+                schemas.map((s) =>
+                    `<li><button type="button" class="explorer-item" data-schema="${escapeHtml(s)}">${escapeHtml(s)}</button></li>`
+                ).join("")
+            }</ul>`;
+        } catch (err) {
+            schemaCount.textContent = "0";
+            schemasBody.innerHTML = '<div class="panel-placeholder">Failed to load schemas.</div>';
+            showAlert(err.message);
+        }
+    }
+
+    async function loadTables(schemaName) {
+        hideAlert();
+        selectedSchema = schemaName;
+        resetColumns();
+        tablesBody.innerHTML = '<div class="panel-placeholder">Loading tables...</div>';
+
+        try {
+            const url = `${API_BASE}${encodeURIComponent(selectedConnectionId)}/schemas/${encodeURIComponent(schemaName)}/tables/`;
+            const data = await apiGet(url);
+            const tables = data.tables || [];
+            tableCount.textContent = String(tables.length);
+
+            if (!tables.length) {
+                tablesBody.innerHTML = '<div class="panel-placeholder">No tables in this schema.</div>';
+                return;
+            }
+
+            tablesBody.innerHTML = `<ul class="explorer-list">${
+                tables.map((t) =>
+                    `<li><button type="button" class="explorer-item" data-table="${escapeHtml(t)}">${escapeHtml(t)}</button></li>`
+                ).join("")
+            }</ul>`;
+        } catch (err) {
+            tableCount.textContent = "0";
+            tablesBody.innerHTML = '<div class="panel-placeholder">Failed to load tables.</div>';
+            showAlert(err.message);
+        }
+    }
+
+    async function loadColumns(tableName) {
+        hideAlert();
+        selectedTable = tableName;
+        columnsTitle.textContent = `Columns — ${selectedSchema}.${tableName}`;
+        columnsBody.innerHTML = '<div class="panel-placeholder">Loading columns...</div>';
+
+        try {
+            const url = `${API_BASE}${encodeURIComponent(selectedConnectionId)}/schemas/${encodeURIComponent(selectedSchema)}/tables/${encodeURIComponent(tableName)}/columns/`;
+            const data = await apiGet(url);
+            const columns = data.columns || [];
+            columnCount.textContent = String(columns.length);
+
+            if (!columns.length) {
+                columnsBody.innerHTML = '<div class="panel-placeholder">No columns found.</div>';
+                return;
+            }
+
+            columnsBody.innerHTML = `
+                <table class="columns-table">
+                    <thead>
+                        <tr>
+                            <th>Column Name</th>
+                            <th>Data Type</th>
+                            <th>Nullable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${columns.map((col) => `
+                            <tr>
+                                <td><strong>${escapeHtml(col.name)}</strong></td>
+                                <td><span class="type-pill">${escapeHtml(col.data_type)}</span></td>
+                                <td>${col.nullable ? '<span class="nullable-yes">NULL</span>' : '<span class="nullable-no">NOT NULL</span>'}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            `;
+        } catch (err) {
+            columnCount.textContent = "0";
+            columnsBody.innerHTML = '<div class="panel-placeholder">Failed to load columns.</div>';
+            showAlert(err.message);
+        }
+    }
+
+    connectionSelect.addEventListener("change", (e) => onConnectionChange(e.target.value));
+    refreshBtn.addEventListener("click", () => {
+        if (selectedConnectionId) onConnectionChange(selectedConnectionId);
+    });
+    alertClose.addEventListener("click", hideAlert);
+
+    schemasBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-schema]");
+        if (!btn) return;
+        schemasBody.querySelectorAll(".explorer-item").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        loadTables(btn.dataset.schema);
+    });
+
+    tablesBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-table]");
+        if (!btn) return;
+        tablesBody.querySelectorAll(".explorer-item").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        loadColumns(btn.dataset.table);
+    });
+
+    loadConnections();
+})();
+</script>
+{% endblock %}
