@@ -1,3 +1,4 @@
+from apps.accounts.create_user_views import create_user
 from django.urls import path
 
 from apps.accounts.user_views import user_list
@@ -67,9 +68,10 @@ urlpatterns = [
         name="templates",
     ),
 
+    path("settings/", user_list, name="settings"),
     path(
-        "settings/",
-        user_list,
-        name="settings",
-    ),
+        "settings/users/create/",
+        create_user,
+        name="user-create",
+   ),
 ]
