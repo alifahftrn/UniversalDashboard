@@ -1,4 +1,5 @@
 asgiref==3.13.0
+cryptography==50.0.2
 Django==5.2.19
 et_xmlfile==2.0.0
 numpy==2.5.5
