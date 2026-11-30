@@ -76,3 +76,23 @@ class ExtractionApiTests(TestCase):
         # Ownership check
         self.client.force_login(self.other_user)
         self.assertEqual(self.client.get(job_url).status_code, 404)
+
+    def test_upload_rejects_unsupported_extension(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_login(self.user)
+        bad_file = SimpleUploadedFile("bad.txt", b"hello", content_type="text/plain")
+        res = self.client.post(
+            reverse("extraction:upload"),
+            {"name": "Bad", "file": bad_file},
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json()["error"]["code"], "INVALID_FILE_TYPE")
+
+    def test_data_sources_page_renders_when_authenticated(self):
+        self.assertEqual(self.client.get("/data-sources/").status_code, 302)
+        self.client.force_login(self.user)
+        res = self.client.get("/data-sources/")
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Data Sources")
+        self.assertContains(res, "Upload CSV / Excel")

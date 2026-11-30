@@ -4,11 +4,16 @@ from datetime import timezone
 from functools import wraps
 from typing import Any
 
+from pathlib import Path
+
 from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
 from apps.connections.models import Connection
-from apps.extraction.models import ExtractionJob, ExtractionRun
+from apps.core.views import get_page_context
+from apps.extraction.models import ExtractionJob, ExtractionRun, FileUploadSource
 from apps.extraction.services import run_extraction_job
 
 
@@ -48,14 +53,18 @@ def _format_utc(dt) -> str | None:
 
 def _serialize_job_definition(job: ExtractionJob) -> dict[str, Any]:
     """Serialisasi ExtractionJob tanpa mengekspos target_table fisik."""
+    latest_run = job.runs.first()
     return {
         "extraction_id": str(job.id),
         "name": job.name,
         "source_type": job.source_type,
         "connection_id": str(job.connection_id) if job.connection_id else None,
         "file_source_id": str(job.file_source_id) if job.file_source_id else None,
+        "source_schema": job.source_schema,
+        "source_table": job.source_table,
         "mode": job.mode,
         "is_active": job.is_active,
+        "latest_run": _serialize_run(latest_run) if latest_run else None,
         "created_at": _format_utc(job.created_at),
         "updated_at": _format_utc(job.updated_at),
     }
@@ -183,3 +192,65 @@ def job_status(request, run_id):
         return _error_response("NOT_FOUND", "Job tidak ditemukan.", status=404)
 
     return JsonResponse({"data": _serialize_run(run)})
+
+
+@_api_login_required
+@require_http_methods(["POST"])
+def extraction_upload(request):
+    """
+    POST /api/v1/extractions/upload/ -> Upload CSV/Excel, buat job, lalu jalankan.
+    """
+    uploaded_file = request.FILES.get("file")
+    if uploaded_file is None:
+        return _error_response("VALIDATION_ERROR", "File wajib diunggah.", status=400)
+
+    ext = Path(uploaded_file.name).suffix.lower()
+    if ext == ".csv":
+        file_type = FileUploadSource.FileType.CSV
+    elif ext == ".xlsx":
+        file_type = FileUploadSource.FileType.EXCEL
+    else:
+        return _error_response(
+            "INVALID_FILE_TYPE",
+            "Format file tidak didukung. Gunakan .csv atau .xlsx.",
+            status=400,
+        )
+
+    name = (request.POST.get("name") or Path(uploaded_file.name).stem).strip()
+    delimiter = (request.POST.get("delimiter") or ",").strip() or ","
+    sheet_name = (request.POST.get("sheet_name") or "").strip()
+
+    file_source = FileUploadSource.objects.create(
+        owner=request.user,
+        name=name,
+        file_type=file_type,
+        file=uploaded_file,
+        original_filename=uploaded_file.name,
+        file_size_bytes=uploaded_file.size or 0,
+        delimiter=delimiter[:1],
+        sheet_name=sheet_name,
+    )
+
+    job = ExtractionJob.objects.create(
+        owner=request.user,
+        name=name,
+        source_type=ExtractionJob.SourceType.FILE,
+        file_source=file_source,
+        mode=ExtractionJob.Mode.FULL,
+        target_table=f"raw_{uuid.uuid4().hex[:12]}",
+    )
+
+    run = run_extraction_job(job, triggered_by=request.user)
+    return JsonResponse({"data": _serialize_run(run)}, status=201)
+
+
+@ensure_csrf_cookie
+def data_sources_page(request):
+    """
+    GET /data-sources/ -> Halaman UI Data Sources (menggantikan placeholder).
+    """
+    if not request.user.is_authenticated:
+        return redirect(f"/admin/login/?next={request.path}")
+
+    context = get_page_context("data-sources")
+    return render(request, "extraction/data_sources.html", context)

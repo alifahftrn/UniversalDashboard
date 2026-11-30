@@ -1,0 +1,649 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ page_title }} | Universal Dashboard Studio
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+
+    .page-header-row .page-heading {
+        margin-bottom: 0;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+
+    .btn-secondary {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: #f8fafc;
+    }
+
+    .btn-sm {
+        padding: 6px 11px;
+        font-size: 13px;
+    }
+
+    .alert-banner {
+        display: none;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        border: 1px solid transparent;
+    }
+
+    .alert-banner.visible {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .alert-success {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #065f46;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .jobs-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .jobs-table th,
+    .jobs-table td {
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .jobs-table th {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+        background: #f8fafc;
+    }
+
+    .jobs-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .badge-success {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .badge-failed {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .badge-neutral {
+        background: #f1f5f9;
+        color: var(--text-secondary);
+    }
+
+    .muted-text {
+        color: var(--text-secondary);
+        font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-backdrop.open {
+        display: flex;
+    }
+
+    .modal-card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-size: 14px;
+        font-family: inherit;
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header-row">
+    <div class="page-heading">
+        <h1>{{ page_title }}</h1>
+        <p>{{ description }}</p>
+    </div>
+
+    <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="btn-open-upload">
+            + Upload CSV / Excel
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-open-db-job">
+            + New Database Extraction
+        </button>
+    </div>
+</div>
+
+<div id="alert-banner" class="alert-banner" role="status" aria-live="polite">
+    <span id="alert-message"></span>
+    <button type="button" class="modal-close" id="alert-close" aria-label="Close">&times;</button>
+</div>
+
+<section class="panel">
+    <div id="loading-state" class="empty-state">
+        <p>Loading data sources...</p>
+    </div>
+
+    <div id="empty-state" class="empty-state" style="display: none;">
+        <div class="placeholder-icon">{{ page_icon }}</div>
+        <h2>No data sources extracted yet</h2>
+        <p>Upload a CSV/Excel file or create an extraction job from an external database connection.</p>
+    </div>
+
+    <div id="table-container" class="table-wrapper" style="display: none;">
+        <table class="jobs-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Source</th>
+                    <th>Mode</th>
+                    <th>Last Run Status</th>
+                    <th>Rows Extracted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="jobs-tbody"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Modal: Upload CSV / Excel -->
+<div class="modal-backdrop" id="upload-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <h2>Upload CSV / Excel</h2>
+            <button type="button" class="modal-close" data-close-modal="upload-modal">&times;</button>
+        </div>
+
+        <form id="upload-form">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="upload-name">Data Source Name</label>
+                    <input type="text" id="upload-name" required placeholder="e.g. Monthly Sales CSV">
+                </div>
+
+                <div class="form-group full">
+                    <label for="upload-file">File (.csv or .xlsx)</label>
+                    <input type="file" id="upload-file" accept=".csv,.xlsx" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="upload-delimiter">CSV Delimiter</label>
+                    <input type="text" id="upload-delimiter" maxlength="1" value=",">
+                </div>
+
+                <div class="form-group">
+                    <label for="upload-sheet">Excel Sheet (optional)</label>
+                    <input type="text" id="upload-sheet" placeholder="Default: active sheet">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="upload-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-upload">Upload &amp; Extract</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: New Database Extraction -->
+<div class="modal-backdrop" id="db-job-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <h2>New Database Extraction</h2>
+            <button type="button" class="modal-close" data-close-modal="db-job-modal">&times;</button>
+        </div>
+
+        <form id="db-job-form">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="job-name">Job Name</label>
+                    <input type="text" id="job-name" required placeholder="e.g. Extract Orders Table">
+                </div>
+
+                <div class="form-group full">
+                    <label for="job-connection">Connection</label>
+                    <select id="job-connection" required>
+                        <option value="">-- Choose a connection --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="job-schema">Source Schema</label>
+                    <input type="text" id="job-schema" value="public" placeholder="public">
+                </div>
+
+                <div class="form-group">
+                    <label for="job-table">Source Table</label>
+                    <input type="text" id="job-table" placeholder="orders">
+                </div>
+
+                <div class="form-group">
+                    <label for="job-mode">Mode</label>
+                    <select id="job-mode">
+                        <option value="full">Full Refresh</option>
+                        <option value="incremental">Incremental</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="job-watermark">Watermark Column (if incremental)</label>
+                    <input type="text" id="job-watermark" placeholder="updated_at">
+                </div>
+
+                <div class="form-group full">
+                    <label for="job-query">Custom SELECT Query (optional)</label>
+                    <textarea id="job-query" rows="3" placeholder="SELECT * FROM public.orders"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="db-job-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-db-job">Create &amp; Run</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const EXTRACTIONS_API = "/api/v1/extractions/";
+    const CONNECTIONS_API = "/api/v1/connections/";
+
+    const loadingState = document.getElementById("loading-state");
+    const emptyState = document.getElementById("empty-state");
+    const tableContainer = document.getElementById("table-container");
+    const tbody = document.getElementById("jobs-tbody");
+
+    const alertBanner = document.getElementById("alert-banner");
+    const alertMessage = document.getElementById("alert-message");
+
+    function getCookie(name) {
+        const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+        return match ? decodeURIComponent(match[2]) : "";
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function showAlert(message, type = "success") {
+        alertMessage.textContent = message;
+        alertBanner.className = `alert-banner visible ${type === "success" ? "alert-success" : "alert-error"}`;
+    }
+
+    function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add("open");
+        el.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+    document.getElementById("alert-close").addEventListener("click", () => {
+        alertBanner.className = "alert-banner";
+    });
+
+    function renderStatusBadge(run) {
+        if (!run) return '<span class="badge badge-neutral">Never run</span>';
+        if (run.status === "success") return '<span class="badge badge-success">Success</span>';
+        if (run.status === "failed") {
+            return `<span class="badge badge-failed" title="${escapeHtml(run.error_message || "")}">Failed</span>`;
+        }
+        return `<span class="badge">${escapeHtml(run.status)}</span>`;
+    }
+
+    async function loadJobs() {
+        try {
+            const res = await fetch(EXTRACTIONS_API);
+            const body = await res.json();
+            loadingState.style.display = "none";
+
+            const jobs = body.data || [];
+            if (!jobs.length) {
+                tableContainer.style.display = "none";
+                emptyState.style.display = "block";
+                return;
+            }
+
+            emptyState.style.display = "none";
+            tableContainer.style.display = "block";
+
+            tbody.innerHTML = jobs.map((job) => {
+                const run = job.latest_run;
+                const sourceInfo = job.source_type === "file"
+                    ? "Uploaded File"
+                    : `${escapeHtml(job.source_schema || "default")}.${escapeHtml(job.source_table || "custom_query")}`;
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(job.name)}</strong></td>
+                        <td>
+                            <span class="badge">${escapeHtml(job.source_type.toUpperCase())}</span>
+                            <div class="muted-text">${sourceInfo}</div>
+                        </td>
+                        <td>${escapeHtml(job.mode)}</td>
+                        <td>${renderStatusBadge(run)}</td>
+                        <td>${run ? escapeHtml(run.rows_extracted) : "-"}</td>
+                        <td>
+                            <button type="button" class="btn btn-secondary btn-sm" data-run-job="${escapeHtml(job.extraction_id)}">
+                                Run Now
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        } catch (err) {
+            loadingState.style.display = "none";
+            showAlert("Failed to load data sources.", "error");
+        }
+    }
+
+    async function loadConnectionsDropdown() {
+        const select = document.getElementById("job-connection");
+        try {
+            const res = await fetch(CONNECTIONS_API);
+            const body = await res.json();
+            const conns = body.data || [];
+            select.innerHTML = [
+                '<option value="">-- Choose a connection --</option>',
+                ...conns.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.engine.toUpperCase())})</option>`),
+            ].join("");
+        } catch {
+            select.innerHTML = '<option value="">-- Failed to load connections --</option>';
+        }
+    }
+
+    document.getElementById("btn-open-upload").addEventListener("click", () => openModal("upload-modal"));
+    document.getElementById("btn-open-db-job").addEventListener("click", async () => {
+        await loadConnectionsDropdown();
+        openModal("db-job-modal");
+    });
+
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-submit-upload");
+        btn.disabled = true;
+        btn.textContent = "Uploading...";
+
+        const formData = new FormData();
+        formData.append("name", document.getElementById("upload-name").value.trim());
+        formData.append("file", document.getElementById("upload-file").files[0]);
+        formData.append("delimiter", document.getElementById("upload-delimiter").value || ",");
+        formData.append("sheet_name", document.getElementById("upload-sheet").value.trim());
+
+        try {
+            const res = await fetch(`${EXTRACTIONS_API}upload/`, {
+                method: "POST",
+                headers: { "X-CSRFToken": getCookie("csrftoken") },
+                body: formData,
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(body?.error?.message || "Upload failed");
+
+            closeModal("upload-modal");
+            document.getElementById("upload-form").reset();
+            const run = body.data;
+            showAlert(
+                run.status === "success"
+                    ? `Extracted ${run.rows_extracted} rows successfully.`
+                    : `Extraction failed: ${run.error_message}`,
+                run.status === "success" ? "success" : "error"
+            );
+            await loadJobs();
+        } catch (err) {
+            showAlert(err.message, "error");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Upload & Extract";
+        }
+    });
+
+    document.getElementById("db-job-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-submit-db-job");
+        btn.disabled = true;
+        btn.textContent = "Running...";
+
+        const payload = {
+            name: document.getElementById("job-name").value.trim(),
+            connection_id: document.getElementById("job-connection").value,
+            source_schema: document.getElementById("job-schema").value.trim(),
+            source_table: document.getElementById("job-table").value.trim(),
+            mode: document.getElementById("job-mode").value,
+            watermark_column: document.getElementById("job-watermark").value.trim(),
+            source_query: document.getElementById("job-query").value.trim(),
+        };
+
+        try {
+            const res = await fetch(EXTRACTIONS_API, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken"),
+                },
+                body: JSON.stringify(payload),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(body?.error?.message || "Extraction failed");
+
+            closeModal("db-job-modal");
+            document.getElementById("db-job-form").reset();
+            const run = body.data;
+            showAlert(
+                run.status === "success"
+                    ? `Extracted ${run.rows_extracted} rows successfully.`
+                    : `Extraction failed: ${run.error_message}`,
+                run.status === "success" ? "success" : "error"
+            );
+            await loadJobs();
+        } catch (err) {
+            showAlert(err.message, "error");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Create & Run";
+        }
+    });
+
+    tbody.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-run-job]");
+        if (!btn) return;
+        const jobId = btn.dataset.runJob;
+
+        btn.disabled = true;
+        btn.textContent = "Running...";
+        try {
+            const res = await fetch(EXTRACTIONS_API, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken"),
+                },
+                body: JSON.stringify({ extraction_id: jobId }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(body?.error?.message || "Run failed");
+
+            const run = body.data;
+            showAlert(
+                run.status === "success"
+                    ? `Extracted ${run.rows_extracted} rows successfully.`
+                    : `Extraction failed: ${run.error_message}`,
+                run.status === "success" ? "success" : "error"
+            );
+            await loadJobs();
+        } catch (err) {
+            showAlert(err.message, "error");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Run Now";
+        }
+    });
+
+    loadJobs();
+})();
+</script>
+{% endblock %}
