@@ -12,6 +12,7 @@ admin.site.index_title = "Administration Workspace"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("accounts/", include("apps.accounts.urls")),
     path("connections/", connections_page, name="database-connections-ui"),
     path("explorer/", explorer_page, name="database-explorer-ui"),
     path("data-sources/", data_sources_page, name="data-sources-ui"),
@@ -20,3 +21,5 @@ urlpatterns = [
     path("api/v1/jobs/<uuid:run_id>/", job_status, name="api-job-status"),
     path("", include("apps.core.urls")),
 ]
+
+handler403 = "apps.core.views.permission_denied_view"
