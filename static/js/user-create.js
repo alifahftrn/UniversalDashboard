@@ -1,10 +1,12 @@
+
 document.addEventListener("DOMContentLoaded", () => {
-    const trigger = document.getElementById("open-create-user");
     const dialog = document.getElementById("create-user-dialog");
     const content = document.getElementById("create-user-content");
     const status = document.getElementById("create-user-status");
+    const title = document.getElementById("create-user-title");
+    const description = document.getElementById("user-modal-description");
 
-    if (!trigger || !dialog || !content || !status) {
+    if (!dialog || !content || !status || !title || !description) {
         return;
     }
 
@@ -13,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let pending = false;
+    let activeTrigger = null;
 
     const headers = {
         "X-Requested-With": "XMLHttpRequest"
@@ -24,23 +27,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function focusForm() {
-        const field = content.querySelector(
-            '[aria-invalid="true"], input:not([type="hidden"])'
-        );
+        const field =
+            content.querySelector('[aria-invalid="true"]') ||
+            content.querySelector(
+                'input:not([type="hidden"]), select, textarea'
+            );
 
         if (field) {
             field.focus();
         }
     }
 
-    trigger.addEventListener("click", async (event) => {
+    document.addEventListener("click", async (event) => {
+        const trigger = event.target.closest(
+            "a[data-user-modal]"
+        );
+
+        if (!trigger) {
+            return;
+        }
+
+        if (
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
         event.preventDefault();
 
         if (pending || dialog.open) {
             return;
         }
 
+        activeTrigger = trigger;
         pending = true;
+
+        title.textContent =
+            trigger.dataset.modalTitle || "User Management";
+
+        description.textContent =
+            trigger.dataset.modalDescription || "";
+
         content.innerHTML = "";
         showStatus("Loading form...");
 
@@ -64,6 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             content.innerHTML = await response.text();
+
             showStatus("");
             focusForm();
 
@@ -82,12 +113,14 @@ document.addEventListener("DOMContentLoaded", () => {
             "[data-create-close]"
         );
 
-        if (closeButton) {
-            event.preventDefault();
+        if (!closeButton) {
+            return;
+        }
 
-            if (!pending) {
-                dialog.close();
-            }
+        event.preventDefault();
+
+        if (!pending) {
+            dialog.close();
         }
     });
 
@@ -100,7 +133,12 @@ document.addEventListener("DOMContentLoaded", () => {
     dialog.addEventListener("close", () => {
         content.innerHTML = "";
         showStatus("");
-        trigger.focus();
+
+        if (activeTrigger) {
+            activeTrigger.focus();
+        }
+
+        activeTrigger = null;
     });
 
     dialog.addEventListener("submit", async (event) => {
@@ -116,16 +154,24 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        pending = true;
-
         const submitButton = form.querySelector(
             'button[type="submit"]'
         );
 
+        if (!submitButton) {
+            return;
+        }
+
+        pending = true;
+
+        const originalLabel =
+            submitButton.textContent.trim();
+
         const formData = new FormData(form);
 
         submitButton.disabled = true;
-        submitButton.textContent = "Creating...";
+        submitButton.textContent = "Saving...";
+
         showStatus("");
 
         try {
@@ -133,7 +179,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 method: "POST",
                 headers,
                 body: formData,
-                credentials: "same-origin"
+                credentials: "same-origin",
+                cache: "no-store"
             });
 
             if (response.redirected) {
@@ -142,13 +189,19 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (response.status === 204) {
-                window.location.assign(dialog.dataset.successUrl);
+                window.location.assign(
+                    dialog.dataset.successUrl
+                );
+
                 return;
             }
 
             if (response.status === 422) {
                 content.innerHTML = await response.text();
+
+                showStatus("");
                 focusForm();
+
                 return;
             }
 
@@ -156,20 +209,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 showStatus(
                     "Access denied or session expired. Refresh the page and try again."
                 );
+
                 return;
             }
 
-            throw new Error("Unable to create user.");
+            throw new Error("Unable to save changes.");
 
         } catch {
             showStatus(
-                "Unable to confirm user creation. Check the user list before trying again."
+                "Unable to confirm the changes. Check the user list before trying again."
             );
 
         } finally {
             pending = false;
+
             submitButton.disabled = false;
-            submitButton.textContent = "Create User";
+            submitButton.textContent = originalLabel;
         }
     });
 });

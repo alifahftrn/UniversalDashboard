@@ -1,3 +1,4 @@
+from apps.accounts.edit_user_views import edit_user
 from apps.accounts.create_user_views import create_user
 from django.urls import path
 
@@ -68,10 +69,19 @@ urlpatterns = [
         name="templates",
     ),
 
-    path("settings/", user_list, name="settings"),
+   path(
+        "settings/",
+        user_list,
+        name="settings",
+    ),
     path(
         "settings/users/create/",
         create_user,
         name="user-create",
-   ),
+    ),
+    path(
+        "settings/users/<int:user_id>/edit/",
+        edit_user,
+        name="user-edit",
+    ),
 ]
