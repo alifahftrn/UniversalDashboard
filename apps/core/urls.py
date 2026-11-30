@@ -1,3 +1,4 @@
+from apps.accounts.user_status_views import change_user_status
 from apps.accounts.edit_user_views import edit_user
 from apps.accounts.create_user_views import create_user
 from django.urls import path
@@ -84,4 +85,9 @@ urlpatterns = [
         edit_user,
         name="user-edit",
     ),
+    path(
+    "settings/users/<int:user_id>/status/<str:action>/",
+    change_user_status,
+    name="user-status",
+),
 ]

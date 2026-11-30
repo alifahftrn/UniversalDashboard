@@ -1,0 +1,93 @@
+<form
+    method="post"
+    action="{% url 'core:user-status' target.pk action %}"
+    class="um-user-form"
+>
+    {% csrf_token %}
+
+    <div class="uc-account-preview">
+        <span>Username</span>
+        <strong>{{ target.username }}</strong>
+
+        <small>
+            {{ target.email|default:"No email address" }}
+        </small>
+
+        <div>
+            {% if target.is_active %}
+                <span class="um-status um-status-active">
+                    Active
+                </span>
+            {% else %}
+                <span class="um-status um-status-inactive">
+                    Inactive
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if desired_status %}
+
+        <div class="uc-status-confirmation">
+            <h3>Activate this account?</h3>
+            <p>
+                This user will be able to sign in again
+                with their assigned role.
+            </p>
+        </div>
+
+        <div class="uc-status-notice uc-status-notice-success">
+            Existing account information and permissions
+            will be preserved.
+        </div>
+
+    {% else %}
+
+        <div class="uc-status-confirmation">
+            <h3>Deactivate this account?</h3>
+            <p>
+                This user will no longer be able to sign in
+                or access protected application features.
+            </p>
+        </div>
+
+        <div class="uc-status-notice uc-status-notice-warning">
+            Existing data will not be deleted.
+            You can activate this account again later.
+        </div>
+
+    {% endif %}
+
+    <div class="uc-form-footer">
+
+        <a
+            href="{% url 'core:settings' %}"
+            class="um-button um-button-secondary"
+            data-create-close
+        >
+            Cancel
+        </a>
+
+        {% if desired_status %}
+
+            <button
+                type="submit"
+                class="um-button uc-success-button"
+            >
+                Activate User
+            </button>
+
+        {% else %}
+
+            <button
+                type="submit"
+                class="um-button uc-danger-button"
+            >
+                Deactivate User
+            </button>
+
+        {% endif %}
+
+    </div>
+
+</form>

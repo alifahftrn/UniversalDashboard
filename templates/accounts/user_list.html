@@ -5,7 +5,7 @@
 {% block content %}
 
 <link rel="stylesheet" href="{% static 'css/user-management.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/user-create.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/user-create.css' %}?v=3">
 
 <script src="{% static 'js/user-create.js' %}?v=2" defer></script>
 
@@ -194,30 +194,89 @@
 
                                 <div class="um-actions">
 
-                                    <a
-                                        href="{% url 'core:user-edit' account.pk %}"
-                                        class="um-action-button"
-                                        data-user-modal
-                                        data-modal-title="Edit User"
-                                        data-modal-description="Update user information and role."
-                                        aria-label="Edit {{ account.username }}"
-                                    >
-                                        <svg
-                                            width="16"
-                                            height="16"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.8"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                        >
-                                            <path d="m15 5 4 4"/>
-                                            <path d="M4 20l4-1L21 6l-4-4L4 15z"/>
-                                        </svg>
+                                   <a
+        href="{% url 'core:user-edit' account.pk %}"
+        class="um-action-button"
+        data-user-modal
+        data-modal-title="Edit User"
+        data-modal-description="Update user information and role."
+        aria-label="Edit {{ account.username }}"
+    >
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="m15 5 4 4"/>
+            <path d="M4 20l4-1L21 6l-4-4L4 15z"/>
+        </svg>
 
-                                        Edit
-                                    </a>
+        Edit
+    </a>
+
+    {% if account.is_active %}
+
+        <a
+            href="{% url 'core:user-status' account.pk 'deactivate' %}"
+            class="um-action-button um-action-danger"
+            data-user-modal
+            data-modal-title="Deactivate User"
+            data-modal-description="Manage user account status."
+            aria-label="Deactivate {{ account.username }}"
+        >
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+                <path d="m17 9 5 5m0-5-5 5"/>
+            </svg>
+
+            Deactivate
+        </a>
+
+    {% else %}
+
+        <a
+            href="{% url 'core:user-status' account.pk 'activate' %}"
+            class="um-action-button um-action-success"
+            data-user-modal
+            data-modal-title="Activate User"
+            data-modal-description="Manage user account status."
+            aria-label="Activate {{ account.username }}"
+        >
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+                <path d="m16 11 2 2 4-4"/>
+            </svg>
+
+            Activate
+        </a>
+
+    {% endif %}
+
 
                                 </div>
 
