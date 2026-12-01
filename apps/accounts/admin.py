@@ -1,6 +1,9 @@
+
 from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin
 from django.contrib.auth.models import Group
+from django.core.exceptions import PermissionDenied
+from django.urls import path
 
 from .models import User
 
@@ -74,6 +77,23 @@ class CustomUserAdmin(
     )
 
     readonly_fields = fields
+
+    def get_urls(self):
+        custom_urls = [
+            path(
+                "<path:object_id>/password/",
+                self.admin_site.admin_view(
+                    self.deny_password_change
+                ),
+            ),
+        ]
+
+        return custom_urls + super().get_urls()
+
+    def deny_password_change(self, request, object_id):
+        raise PermissionDenied(
+            "Administrative password changes are disabled."
+        )
 
 
 admin.site.unregister(Group)

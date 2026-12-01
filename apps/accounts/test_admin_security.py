@@ -195,6 +195,13 @@ class AdminSecurityTests(TestCase):
             + "password/"
         )
 
+        response = self.client.get(password_url)
+
+        self.assertEqual(
+            response.status_code,
+            403,
+        )
+
         response = self.client.post(
             password_url,
             {
@@ -203,9 +210,9 @@ class AdminSecurityTests(TestCase):
             },
         )
 
-        self.assertIn(
+        self.assertEqual(
             response.status_code,
-            (403, 404),
+            403,
         )
 
         self.target.refresh_from_db()
@@ -213,6 +220,10 @@ class AdminSecurityTests(TestCase):
         self.assertEqual(
             self.target.password,
             original_hash,
+        )
+
+        self.assertFalse(
+            AuditLog.objects.exists()
         )
 
     def test_group_modification_denied(self):
