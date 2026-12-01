@@ -51,3 +51,22 @@ consumer, and PIC 1 before merging.
 
 These contracts are proposed integration
 examples. Endpoints are not implemented yet.
+
+## Analytical Storage Extension
+
+The internal PostgreSQL database includes the mart
+schema for optional analytical storage.
+
+The validated dataset remains the authoritative
+analytical data source.
+
+Data Mart and OLAP services must preserve dataset
+version consistency, authorization, and query semantics.
+
+Existing API v1 contracts remain unchanged.
+
+See data-pipeline-standard.md, Section 8, for
+the proposed analytical storage extension.
+
+Schema infrastructure is implemented. Analytical
+services and cross-PIC integration are planned.
