@@ -1,3 +1,4 @@
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
@@ -63,9 +64,13 @@ def change_user_status(request, user_id, action):
 
             if changed:
                 target.is_active = desired_status
+                target.session_version += 1
 
                 target.save(
-                    update_fields=["is_active"]
+                    update_fields=[
+                        "is_active",
+                        "session_version",
+                    ]
                 )
 
                 audit_action = (
