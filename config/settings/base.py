@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "apps.analytics.apps.AnalyticsConfig",
 
     # PIC 1 - Core Backend & Integration
     "apps.accounts",
