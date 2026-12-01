@@ -218,6 +218,32 @@
 
         Edit
     </a>
+        <a
+        href="{% url 'core:user-reset-password' account.pk %}"
+        class="um-action-button"
+        data-user-modal
+        data-modal-title="Reset Password"
+        data-modal-description="Set a new password for this user."
+        aria-label="Reset password for {{ account.username }}"
+    >
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <circle cx="8" cy="15" r="5"/>
+            <path d="m12 11 8-8"/>
+            <path d="m17 6 3 3"/>
+            <path d="m14 9 3 3"/>
+        </svg>
+
+        Reset Password
+    </a>
 
     {% if account.is_active %}
 

@@ -1,3 +1,4 @@
+from apps.accounts.reset_password_views import reset_user_password
 from apps.accounts.user_status_views import change_user_status
 from apps.accounts.edit_user_views import edit_user
 from apps.accounts.create_user_views import create_user
@@ -89,5 +90,10 @@ urlpatterns = [
     "settings/users/<int:user_id>/status/<str:action>/",
     change_user_status,
     name="user-status",
-),
+    ),
+    path(
+    "settings/users/<int:user_id>/reset-password/",
+    reset_user_password,
+    name="user-reset-password",
+    ),
 ]
