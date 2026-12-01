@@ -12,6 +12,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.decorators import role_required
+from apps.core.audit_service import record_user_event
+from apps.core.models import AuditLog
 from apps.core.views import get_page_context
 
 from .user_management_access import can_manage_user
@@ -64,6 +66,18 @@ def change_user_status(request, user_id, action):
 
                 target.save(
                     update_fields=["is_active"]
+                )
+
+                audit_action = (
+                    AuditLog.Action.ACTIVATE_USER
+                    if desired_status
+                    else AuditLog.Action.DEACTIVATE_USER
+                )
+
+                record_user_event(
+                    actor=actor,
+                    target=target,
+                    action=audit_action,
                 )
 
         status_label = (

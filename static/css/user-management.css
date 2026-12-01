@@ -280,3 +280,84 @@
         flex-basis: 100%;
     }
 }
+.um-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.um-header-actions .um-button {
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.um-audit-time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.um-audit-action {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.um-audit-create_user,
+.um-audit-update_user {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.um-audit-change_role {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.um-audit-activate_user {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.um-audit-deactivate_user {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.um-audit-reset_password {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.um-audit-detail {
+    font-size: 13px;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.um-audit-notice {
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+    .um-header-actions {
+        width: 100%;
+    }
+
+    .um-header-actions .um-button {
+        flex: 1;
+        justify-content: center;
+    }
+}

@@ -1,3 +1,4 @@
+from apps.core.audit_views import activity_logs
 from apps.accounts.reset_password_views import reset_user_password
 from apps.accounts.user_status_views import change_user_status
 from apps.accounts.edit_user_views import edit_user
@@ -96,4 +97,9 @@ urlpatterns = [
     reset_user_password,
     name="user-reset-password",
     ),
+    path(
+    "settings/activity-logs/",
+    activity_logs,
+    name="activity-logs",
+),
 ]

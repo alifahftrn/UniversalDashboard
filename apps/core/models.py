@@ -1,3 +1,4 @@
 from django.db import models
 
-# Create your models here.
+
+from .audit_models import AuditLog

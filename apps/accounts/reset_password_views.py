@@ -14,6 +14,8 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.decorators import role_required
+from apps.core.audit_service import record_user_event
+from apps.core.models import AuditLog
 from apps.core.views import get_page_context
 
 from .reset_password_forms import ResetUserPasswordForm
@@ -73,6 +75,12 @@ def reset_user_password(request, user_id):
 
                 updated_user.save(
                     update_fields=["password"]
+                )
+
+                record_user_event(
+                    actor=actor,
+                    target=updated_user,
+                    action=AuditLog.Action.RESET_PASSWORD,
                 )
 
                 saved = True
