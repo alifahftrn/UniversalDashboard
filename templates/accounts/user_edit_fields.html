@@ -1,0 +1,70 @@
+<form
+    method="post"
+    action="{% url 'core:user-edit' target.pk %}"
+    class="um-user-form"
+>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="uc-form-error" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div class="uc-form-grid">
+
+        <div class="uc-account-preview uc-full-width">
+            <span>Username</span>
+            <strong>{{ target.username }}</strong>
+            <small>Username cannot be changed.</small>
+        </div>
+
+        {% for field in form %}
+
+            <div class="uc-field {% if field.name == 'email' or field.name == 'role' %}uc-full-width{% endif %}">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                        <span class="uc-required">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <div class="uc-help-text">
+                        {{ field.help_text }}
+                    </div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="uc-field-error" role="alert">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="uc-form-footer">
+
+        <a
+            href="{% url 'core:settings' %}"
+            class="um-button um-button-secondary"
+            data-create-close
+        >
+            Cancel
+        </a>
+
+        <button type="submit" class="um-button">
+            Save Changes
+        </button>
+
+    </div>
+
+</form>
