@@ -112,7 +112,7 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "5432"),
         "CONN_MAX_AGE": 0,
         "OPTIONS": {
-            "options": "-c search_path=app",
+            "options": "-c search_path=app,public",
         },
     }
 }

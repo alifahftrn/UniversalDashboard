@@ -464,3 +464,2281 @@ a:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 3px;
 }
+/* Dashboard Cards */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.dashboard-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dashboard-card-icon {
+    font-size: 28px;
+    color: #2563eb;
+}
+
+.dashboard-card-content h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.dashboard-card-content p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.dashboard-card-content small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.dashboard-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 14px;
+    margin-top: auto;
+    font-size: 13px;
+}
+
+.dashboard-card-footer a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dashboard-card-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Dashboard Action Buttons */
+
+.dashboard-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: auto;
+}
+
+.dashboard-card-footer a.button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.dashboard-card-footer a.button-secondary:hover {
+    background: var(--primary);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* Primary Button */
+.button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.button-primary:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+
+/* Create Dashboard Form */
+
+.create-dashboard-container {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.create-dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.form-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 12px;
+    font-size: 24px;
+}
+
+.form-card-heading h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.form-card-heading p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group label span {
+    color: #ef4444;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.button-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.button-cancel:hover {
+    background: #f8fafc;
+    color: var(--text);
+}
+
+.form-actions .button-primary {
+    margin-top: 0;
+    border: none;
+    cursor: pointer;
+}
+
+.form-error {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .create-dashboard-card {
+        padding: 22px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-actions a,
+    .form-actions button {
+        width: 100%;
+    }
+}
+
+
+/* Dashboard Workspace */
+
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.workspace-header h1 {
+    margin: 14px 0 7px;
+    font-size: 28px;
+}
+
+.workspace-header p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.back-link {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+.workspace-header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.button-outline {
+    padding: 11px 17px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button-outline:hover {
+    background: #f8fafc;
+}
+
+.workspace-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.workspace-info-bar strong {
+    color: var(--text);
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.workspace-info-divider {
+    margin: 0 10px;
+    color: var(--border);
+}
+
+.workspace-canvas {
+    min-height: 540px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+}
+
+.workspace-empty {
+    min-height: 450px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.workspace-empty-icon {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 34px;
+    margin-bottom: 22px;
+}
+
+.workspace-empty h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+}
+
+.workspace-empty > p {
+    max-width: 460px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.workspace-suggestions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 650px;
+    margin: 25px 0;
+}
+
+.suggestion-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.suggestion-item span {
+    font-size: 25px;
+    color: var(--primary);
+}
+
+.suggestion-item strong {
+    font-size: 13px;
+}
+
+.suggestion-item small {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+@media (max-width: 768px) {
+    .workspace-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .workspace-header-actions {
+        width: 100%;
+    }
+
+    .workspace-info-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .workspace-canvas {
+        padding: 20px;
+    }
+
+    .workspace-suggestions {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Dashboard workspace buttons */
+.back-link,
+.workspace-header-actions .button-outline,
+.workspace-header-actions .button-primary {
+    min-height: 40px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.back-link {
+    color: #ffffff;
+    background: #1d4ed8;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.back-link:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+
+
+/* Force equal height for dashboard action buttons */
+.workspace-header-actions a,
+.workspace-header-actions button {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 18px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+    font-size: 14px !important;
+    margin: 0 !important;
+}
+
+/* =========================================
+   VISUALIZATION FORM
+========================================= */
+
+.form-container {
+    max-width: 850px;
+    margin: 28px auto;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.form-section {
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.form-section h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 650;
+    color: #1e293b;
+}
+
+.form-section > p {
+    margin: 0 0 24px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input,
+.form-group select {
+    min-height: 44px;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #a0aec0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.form-actions a,
+.form-actions button {
+    min-height: 42px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.alert-error {
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .form-container {
+        margin: 20px 0;
+        padding: 22px;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =========================================
+   VISUALIZATION CREATE FORM
+========================================= */
+
+.visualization-form-page {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+}
+
+.visualization-form-page .page-heading {
+    margin-bottom: 24px;
+}
+
+.visualization-form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.visualization-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 26px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+}
+
+.visualization-form-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 12px;
+    font-size: 25px;
+}
+
+.visualization-form-heading h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.visualization-form-heading p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.visualization-form-section {
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+}
+
+.visualization-section-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 26px;
+}
+
+.visualization-section-heading > span {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.visualization-section-heading h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.visualization-section-heading p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.visualization-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.visualization-field:last-child {
+    margin-bottom: 0;
+}
+
+.visualization-field label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.visualization-field label span {
+    color: #ef4444;
+}
+
+.visualization-field input,
+.visualization-field textarea,
+.visualization-field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.visualization-field textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+.visualization-field input:focus,
+.visualization-field textarea:focus,
+.visualization-field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.visualization-field input::placeholder,
+.visualization-field textarea::placeholder {
+    color: #94a3b8;
+}
+
+.visualization-field small {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.visualization-form-error {
+    padding: 13px 16px;
+    margin-bottom: 24px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.visualization-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+.visualization-form-footer .button-outline,
+.visualization-form-footer .button-primary {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    margin: 0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.visualization-form-footer .button-outline {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+}
+
+.visualization-form-footer .button-primary {
+    border: none;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .visualization-form-card {
+        padding: 22px;
+    }
+
+    .visualization-form-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .visualization-form-footer a,
+    .visualization-form-footer button {
+        width: 100%;
+    }
+}
+
+
+
+/* =========================================
+   VISUALIZATION CHART TYPE SELECTION
+========================================= */
+
+.chart-type-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+.chart-type-option {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.chart-type-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chart-type-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 145px;
+    height: 100%;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #ffffff;
+    transition: border-color 0.2s ease, background 0.2s ease;
+    box-sizing: border-box;
+}
+
+.chart-type-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 23px;
+}
+
+.chart-type-card strong {
+    font-size: 14px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.chart-type-card small {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.chart-type-option:hover .chart-type-card {
+    border-color: #93c5fd;
+    background: #f8fbff;
+}
+
+.chart-type-option input:checked + .chart-type-card {
+    border: 2px solid var(--primary);
+    background: var(--primary-light);
+    padding: 15px;
+}
+
+.chart-type-option input:checked + .chart-type-card .chart-type-icon {
+    background: #dbeafe;
+    color: var(--primary);
+}
+
+.chart-type-option input:focus-visible + .chart-type-card {
+    outline: 3px solid rgba(37, 99, 235, 0.2);
+}
+
+/* Chart Categories */
+
+.chart-category {
+    width: 100%;
+    min-width: 0;
+    margin-top: 28px;
+}
+
+.chart-category h4 {
+    margin: 0 0 14px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.chart-category .chart-type-grid {
+    margin-bottom: 8px;
+}
+
+/* Visualization Checkbox */
+
+.visualization-form-page .visualization-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.visualization-form-page .visualization-checkbox input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* Visualization Select */
+
+.visualization-form-page .visualization-field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+}
+
+.visualization-form-page .visualization-field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* Visualization Gallery */
+
+.visualization-gallery-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.visualization-gallery-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.visualization-view-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.visualization-gallery-card:hover .visualization-view-link {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+/* =========================================
+   VISUALIZATION BUILDER
+========================================= */
+
+/* Remove outer card */
+
+.visualization-form-card:has(.visualization-builder-grid) {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+
+/* =========================================
+   VISUALIZATION BUILDER
+========================================= */
+
+/* Remove outer card */
+.visualization-form-card:has(.visualization-builder-grid) {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Two independent columns */
+.visualization-builder-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+    width: 100%;
+}
+
+/* Independent card heights */
+.visualization-builder-left,
+.visualization-builder-right {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    align-self: start;
+
+    padding: clamp(20px, 2vw, 32px);
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+
+    box-sizing: border-box;
+}
+
+/* Sections */
+.visualization-builder-grid .visualization-form-section {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Chart preview */
+.visualization-builder-right #chart-preview {
+    width: 100%;
+    min-width: 0;
+    height: 380px;
+}
+
+/* Form buttons */
+.visualization-form-footer {
+    width: 100%;
+    margin-top: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .visualization-builder-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .visualization-builder-left,
+    .visualization-builder-right {
+        padding: 18px;
+        gap: 20px;
+    }
+
+    .visualization-builder-right #chart-preview {
+        height: 280px;
+    }
+
+    .visualization-form-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .visualization-form-footer a,
+    .visualization-form-footer button {
+        width: 100%;
+    }
+}
+
+
+/* Display Options Layout */
+.visualization-field:has(.visualization-checkbox) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 12px;
+}
+
+.visualization-field:has(.visualization-checkbox) > label:first-child {
+    grid-column: 1 / -1;
+    margin-bottom: 2px;
+}
+
+.visualization-field .visualization-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #f8fafc;
+    font-weight: 500;
+}
+
+.visualization-field .visualization-checkbox input {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.visualization-field .visualization-checkbox span {
+    color: var(--text);
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .visualization-field:has(.visualization-checkbox) {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Custom Chart Color Picker */
+
+.color-picker-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.color-picker-wrapper input[type="color"] {
+    width: 42px;
+    height: 42px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    cursor: pointer;
+}
+
+.color-picker-wrapper span {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Visualization Detail Header */
+.visualization-form-page .page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.detail-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.detail-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 17px;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 9px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.detail-edit-button:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+.detail-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 17px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.detail-back-button:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.detail-back-button span {
+    font-size: 17px;
+    line-height: 1;
+}
+
+@media (max-width: 640px) {
+    .visualization-form-page .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* Visualization Gallery Chart Preview */
+
+.visualization-card-preview {
+    width: 100%;
+    height: 190px;
+    margin: 14px 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.visualization-gallery-card {
+    min-width: 0;
+}
+
+.visualization-card-preview canvas {
+    max-width: 100%;
+}
+
+
+/* =========================================
+   DASHBOARD GRID & WIDGETS
+========================================= */
+
+#dashboard-grid {
+    width: 100%;
+    min-height: 300px;
+    margin-top: 24px;
+}
+
+#dashboard-grid .grid-stack-item-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.dashboard-widget-card {
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.dashboard-widget-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    min-width: 0;
+    margin-bottom: 10px;
+}
+
+.dashboard-widget-header h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    font-weight: 650;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-widget-header small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.dashboard-widget-link {
+    flex-shrink: 0;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dashboard-widget-link:hover {
+    text-decoration: underline;
+}
+
+.dashboard-chart-preview {
+    position: relative;
+    flex: 1 1 0;
+    width: 100%;
+    height: 0;
+    min-width: 0;
+    min-height: 180px;
+    overflow: hidden;
+}
+
+.dashboard-widget-description {
+    flex-shrink: 0;
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#dashboard-grid .grid-stack-placeholder > .placeholder-content {
+    background: #dbeafe;
+    border: 2px dashed #60a5fa;
+    border-radius: 12px;
+}
+
+#dashboard-grid .ui-resizable-handle {
+    z-index: 10;
+}
+
+@media (max-width: 768px) {
+    #dashboard-grid .grid-stack-item {
+        min-width: 100%;
+    }
+
+    .dashboard-widget-card {
+        padding: 12px;
+    }
+}
+
+/* Toast Notification */
+.toast-notification {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: #ffffff;
+    color: #172033;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #22c55e;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.12);
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(-12px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.toast-notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast-notification.error {
+    border-color: #fecaca;
+    border-left-color: #ef4444;
+}
+
+.toast-icon {
+    font-size: 18px;
+}
+
+
+/* =========================================
+   VISUALIZATION GALLERY - CARD FIX
+========================================= */
+
+.visualization-gallery-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    cursor: default;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.visualization-gallery-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.visualization-gallery-card > div:first-child {
+    min-height: 48px;
+    padding: 12px 18px !important;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.visualization-gallery-card .dashboard-card-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.visualization-card-preview {
+    width: 100%;
+    height: 230px;
+    min-height: 230px;
+    margin: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 0;
+    background: #ffffff;
+}
+
+.visualization-card-preview canvas {
+    max-width: 100%;
+}
+
+.visualization-gallery-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 20px 20px !important;
+}
+
+.visualization-gallery-card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #1e293b;
+}
+
+.visualization-gallery-card p {
+    margin: 0 0 18px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.visualization-gallery-card .dashboard-card-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   VISUALIZATION DELETE BUTTONS
+========================================= */
+
+#toggleDeleteMode,
+#deleteSelectedButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fff1f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#toggleDeleteMode:hover,
+#deleteSelectedButton:not(:disabled):hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+}
+
+#deleteSelectedButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#cancelDeleteMode {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#cancelDeleteMode:hover {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+#selectAllWrapper,
+.visualization-select-control {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.visualization-select-control input,
+#selectAllVisualizations {
+    width: 16px;
+    height: 16px;
+    accent-color: #dc2626;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .visualization-card-preview {
+        height: 220px;
+        min-height: 220px;
+    }
+}
+
+/* Remove Dashboard Outer Container */
+
+.workspace-canvas {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+
+/* Dashboard chart grid */
+#dashboard-grid {
+    width: 100%;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+/* Individual chart cards */
+.dashboard-widget-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+
+/* Add Widget Modal - Aligned Buttons */
+
+.add-widget-modal-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.add-widget-modal-actions .button-primary,
+.add-widget-modal-actions .button-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 42px;
+    height: 42px;
+    padding: 0 18px;
+    margin: 0;
+    line-height: 1;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+    .add-widget-modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .add-widget-modal-actions .button-primary,
+    .add-widget-modal-actions .button-outline {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   DASHBOARD INTERACTIONS & ANIMATIONS
+========================================= */
+
+/* Smooth transitions for dashboard elements */
+.dashboard-widget-card,
+.dashboard-delete-toolbar button,
+.workspace-header-actions button,
+.dashboard-widget-actions a,
+.add-widget-modal-content,
+.add-widget-modal-close,
+.add-widget-modal-actions a,
+.add-widget-modal-actions button {
+    transition: all 0.2s ease;
+}
+
+/* Dashboard buttons */
+.workspace-header-actions .button-primary,
+.workspace-header-actions .button-outline,
+.dashboard-delete-toolbar .button-danger,
+.dashboard-delete-toolbar .button-secondary,
+.add-widget-modal-actions .button-primary,
+.add-widget-modal-actions .button-outline {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.workspace-header-actions .button-primary:hover,
+.dashboard-delete-toolbar .button-danger:hover,
+.add-widget-modal-actions .button-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.18);
+}
+
+.workspace-header-actions .button-outline:hover,
+.dashboard-delete-toolbar .button-secondary:hover,
+.add-widget-modal-actions .button-outline:hover {
+    transform: translateY(-2px);
+    background: #f8fafc;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
+}
+
+.dashboard-delete-toolbar .button-danger:hover {
+    box-shadow: 0 5px 14px rgba(220, 38, 38, 0.18);
+}
+
+.workspace-header-actions button:active,
+.dashboard-delete-toolbar button:active,
+.add-widget-modal-actions button:active {
+    transform: scale(0.97);
+}
+
+/* Dashboard widget cards */
+.dashboard-widget-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.dashboard-widget-card:hover {
+    transform: translateY(-3px);
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Widget action links */
+.dashboard-widget-link {
+    transition: all 0.2s ease;
+}
+
+.dashboard-widget-link:hover {
+    transform: translateY(-2px);
+}
+
+/* Delete selection checkbox */
+.dashboard-widget-select {
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.dashboard-widget-select:hover {
+    color: var(--primary);
+}
+
+.dashboard-widget-checkbox,
+.dashboard-select-all input {
+    cursor: pointer;
+    accent-color: var(--primary);
+    transition: transform 0.15s ease;
+}
+
+.dashboard-widget-checkbox:hover,
+.dashboard-select-all input:hover {
+    transform: scale(1.12);
+}
+
+/* Delete toolbar */
+.dashboard-delete-toolbar {
+    transition: all 0.2s ease;
+}
+
+.dashboard-delete-toolbar button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Add Widget modal */
+.add-widget-modal-content {
+    animation: dashboardModalIn 0.22s ease;
+}
+
+.add-widget-modal-close:hover {
+    transform: rotate(90deg);
+    color: #ef4444;
+}
+
+@keyframes dashboardModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-widget-card,
+    .dashboard-delete-toolbar,
+    .dashboard-delete-toolbar button,
+    .workspace-header-actions button,
+    .dashboard-widget-actions a,
+    .add-widget-modal-content,
+    .add-widget-modal-close {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+/* Dashboard Delete Buttons - Match Visualization Builder */
+
+#toggle-delete-mode,
+#delete-selected-widgets {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fff1f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#toggle-delete-mode:hover,
+#delete-selected-widgets:not(:disabled):hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+    transform: translateY(-2px);
+}
+
+#delete-selected-widgets:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+#cancel-delete-mode {
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#cancel-delete-mode:hover {
+    background: #f1f5f9;
+    color: #334155;
+    transform: translateY(-2px);
+}
+
+
+
+/* Dashboard Widget Footer */
+
+.dashboard-widget-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.dashboard-widget-footer .button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.dashboard-widget-footer .button-secondary:hover {
+    background: #2563eb;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+/* Dashboard Chart Preview Fix */
+
+.dashboard-chart-preview {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 220px;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.dashboard-chart-preview canvas {
+    max-width: 100%;
+}
+
+/* Responsive Visualization Gallery Charts */
+
+.visualization-gallery-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.visualization-card-preview {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 230px;
+    min-height: 230px;
+    max-width: 100%;
+    margin: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.visualization-card-preview canvas {
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    .visualization-card-preview {
+        height: 230px;
+        min-height: 230px;
+    }
+}
+
+
+
+/* =========================================
+   GLOBAL UX ANIMATIONS - UNIFIED
+========================================= */
+
+/* Page entrance: fade only, supaya tidak mengganggu fixed modal */
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Card entrance */
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Unified tuing easing */
+:root {
+    --motion-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --motion-duration: 0.25s;
+}
+
+/* Page animation */
+.main-content,
+.content-wrapper,
+.page-content {
+    animation: pageFadeIn 0.4s ease both;
+}
+
+/* =========================================
+   UNIFIED BUTTON ANIMATION
+========================================= */
+
+.button-primary,
+.button-secondary,
+.button-outline,
+.button-cancel,
+.button-danger,
+.button-delete,
+.button-back,
+.button-save,
+.button-submit,
+.back-link,
+.detail-edit-button,
+.detail-back-button,
+.workspace-header-actions a,
+.workspace-header-actions button,
+.dashboard-card-footer a,
+.visualization-view-link,
+.dashboard-widget-footer a,
+.dashboard-widget-link,
+#toggleDeleteMode,
+#deleteSelectedButton,
+#toggle-delete-mode,
+#delete-selected-widgets,
+#cancelDeleteMode,
+#cancel-delete-mode,
+.add-widget-modal-actions a,
+.add-widget-modal-actions button,
+.logout-button {
+    transition:
+        transform var(--motion-duration) var(--motion-bounce),
+        box-shadow var(--motion-duration) ease,
+        background-color var(--motion-duration) ease,
+        border-color var(--motion-duration) ease,
+        color var(--motion-duration) ease;
+}
+
+/* All interactive buttons */
+.button-primary:hover,
+.button-secondary:hover,
+.button-outline:hover,
+.button-cancel:hover,
+.button-danger:hover,
+.button-delete:hover,
+.button-back:hover,
+.button-save:hover,
+.button-submit:hover,
+.back-link:hover,
+.detail-edit-button:hover,
+.detail-back-button:hover,
+.workspace-header-actions a:hover,
+.workspace-header-actions button:not(:disabled):hover,
+.dashboard-card-footer a:hover,
+.visualization-view-link:hover,
+.dashboard-widget-footer a:hover,
+.dashboard-widget-link:hover,
+#toggleDeleteMode:hover,
+#deleteSelectedButton:not(:disabled):hover,
+#toggle-delete-mode:hover,
+#delete-selected-widgets:not(:disabled):hover,
+#cancelDeleteMode:hover,
+#cancel-delete-mode:hover,
+.add-widget-modal-actions a:hover,
+.add-widget-modal-actions button:hover,
+.logout-button:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, 0.14);
+}
+
+/* Button press */
+.button-primary:active,
+.button-secondary:active,
+.button-outline:active,
+.button-cancel:active,
+.button-danger:active,
+.button-delete:active,
+.button-back:active,
+.button-save:active,
+.button-submit:active,
+.back-link:active,
+.detail-edit-button:active,
+.detail-back-button:active,
+.workspace-header-actions a:active,
+.workspace-header-actions button:active,
+.dashboard-card-footer a:active,
+.visualization-view-link:active,
+.dashboard-widget-footer a:active,
+.add-widget-modal-actions a:active,
+.add-widget-modal-actions button:active,
+.logout-button:active {
+    transform: translateY(0) scale(0.96);
+}
+
+/* Disabled buttons */
+button:disabled,
+#deleteSelectedButton:disabled,
+#delete-selected-widgets:disabled {
+    transform: none !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   UNIFIED CARD ANIMATION
+   Visualization Library + Dashboard Gallery
+========================================= */
+
+/* Card entrance */
+.visualization-gallery-card,
+.dashboard-grid .dashboard-card {
+    animation: cardFadeIn 0.45s ease both;
+}
+
+/* Same tuing effect for gallery cards */
+.visualization-gallery-card,
+.dashboard-grid .dashboard-card {
+    transition:
+        transform 0.25s var(--motion-bounce),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+    transform-origin: center;
+    will-change: transform;
+}
+
+/* Hover tuing */
+.visualization-gallery-card:hover,
+.dashboard-grid .dashboard-card:hover {
+    transform: translateY(-6px) scale(1.025);
+    border-color: #bfdbfe;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* Card press */
+.visualization-gallery-card:active,
+.dashboard-grid .dashboard-card:active {
+    transform: translateY(-1px) scale(0.99);
+}
+
+/* =========================================
+   BACK TO GALLERY / BACK LINKS
+========================================= */
+
+.back-link,
+.detail-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* =========================================
+   SIDEBAR ANIMATION
+========================================= */
+
+.sidebar-nav a,
+.sidebar-nav button {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav button:hover {
+    transform: translateX(3px);
+}
+
+/* =========================================
+   FORM INTERACTIONS
+========================================= */
+
+input,
+select,
+textarea {
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+/* =========================================
+   WIDGET INTERACTIONS
+========================================= */
+
+.dashboard-widget-card {
+    transition:
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.dashboard-widget-link {
+    transition: color 0.2s ease;
+}
+
+.dashboard-widget-link:hover {
+    color: #1d4ed8;
+}
+
+/* =========================================
+   MODAL ANIMATION
+========================================= */
+
+.add-widget-modal-content {
+    animation: dashboardModalIn 0.22s ease;
+}
+
+.add-widget-modal-close {
+    transition:
+        transform 0.2s ease,
+        color 0.2s ease;
+}
+
+.add-widget-modal-close:hover {
+    transform: rotate(90deg);
+    color: #ef4444;
+}
+
+@keyframes dashboardModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================
+   TABLE & ICON INTERACTIONS
+========================================= */
+
+table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+button svg,
+a svg,
+button i,
+a i {
+    transition: transform 0.2s ease;
+}
+
+button:hover svg,
+a:hover svg,
+button:hover i,
+a:hover i {
+    transform: scale(1.08);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+        transform: none !important;
+    }
+}

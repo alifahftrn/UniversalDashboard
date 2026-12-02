@@ -1,0 +1,487 @@
+﻿
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Visualization Builder | Universal Dashboard Studio{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Visualization Builder</h1>
+        <p>Create, manage, and reuse your data visualizations.</p>
+    </div>
+
+    <div>
+        <a href="{% url 'visualizations:create' %}" class="button-primary">
+            + Create Visualization
+        </a>
+    </div>
+</div>
+
+<div class="workspace-info-bar">
+    <div>
+        <span class="status-dot"></span>
+        <strong>Visualization Library</strong>
+        <span class="workspace-info-divider">|</span>
+        <span>Your saved visualizations</span>
+    </div>
+
+    <div class="workspace-info-right">
+        {{ visualizations|length }} visualization(s)
+    </div>
+</div>
+
+{% if visualizations %}
+
+<form
+    method="POST"
+    action="{% url 'visualizations:bulk-delete' %}"
+    data-swal-confirm
+    data-swal-title="Delete selected visualizations?"
+    data-swal-text="The selected visualizations and their dashboard widgets will be permanently deleted."
+    data-swal-confirm-text="Yes, delete them"
+    data-swal-cancel-text="Cancel"
+    id="bulkDeleteForm"
+>
+    {% csrf_token %}
+
+    <!-- Delete Toolbar -->
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+
+        <button
+            type="button"
+            class="button-danger"
+            id="toggleDeleteMode"
+        >
+            Delete
+        </button>
+
+        <label
+            id="selectAllWrapper"
+            style="display:none;align-items:center;gap:8px;cursor:pointer;"
+        >
+            <input
+                type="checkbox"
+                id="selectAllVisualizations"
+            >
+            <span>Select All</span>
+        </label>
+
+        <button
+            type="submit"
+            class="button-danger"
+            id="deleteSelectedButton"
+            style="display:none;"
+            disabled
+        >
+            Delete Selected (<span id="selectedCount">0</span>)
+        </button>
+
+        <button
+            type="button"
+            class="button-secondary"
+            id="cancelDeleteMode"
+            style="display:none;"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+    <!-- Visualization Cards -->
+    <div class="dashboard-grid">
+
+        {% for visualization in visualizations %}
+
+            <div class="dashboard-card visualization-gallery-card">
+
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;">
+
+                    <label
+                        class="visualization-select-control"
+                        style="display:none;align-items:center;gap:8px;cursor:pointer;"
+                    >
+                        <input
+                            type="checkbox"
+                            class="visualization-checkbox"
+                            name="visualization_ids"
+                            value="{{ visualization.id }}"
+                        >
+                        <span style="font-size:13px;">Select</span>
+                    </label>
+
+                    <span class="dashboard-card-header">
+                        <span class="status-dot"></span>
+                        {{ visualization.get_chart_type_display }}
+                    </span>
+
+                </div>
+
+                {% with config_id=visualization.id|stringformat:"s" %}
+
+                    <div
+                        class="visualization-card-preview"
+                        data-chart-type="{{ visualization.chart_type }}"
+                        data-chart-name="{{ visualization.name }}"
+                        data-config-id="{{ visualization.id }}"
+                    ></div>
+
+                    {{ visualization.chart_config|json_script:config_id }}
+
+                {% endwith %}
+
+                <div style="padding:16px;">
+
+                    <h3>{{ visualization.name }}</h3>
+
+                    <p>
+                        {{ visualization.description|default:"No description provided." }}
+                    </p>
+
+                    <div class="dashboard-card-footer">
+
+                        <span>
+                            Updated {{ visualization.updated_at|date:"d M Y" }}
+                        </span>
+
+                        <a
+                            href="{% url 'visualizations:detail' visualization.id %}"
+                            class="visualization-view-link"
+                        >
+                            View Details →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+</form>
+
+{% else %}
+
+<div class="workspace-empty">
+    <div class="workspace-empty-icon">▥</div>
+    <h2>No visualizations yet</h2>
+    <p>
+        You haven't created any visualizations.
+        Start by creating your first chart.
+    </p>
+    <a href="{% url 'visualizations:create' %}" class="button-primary">
+        + Create Your First Visualization
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="{% static 'js/chart-renderer.js' %}"></script>
+
+<script>
+
+    // Successfully Deleted Notification
+const deletedCount = Number(
+    new URLSearchParams(window.location.search).get("deleted")
+);
+
+if (deletedCount > 0) {
+    showSuccess(
+        "Successfully Deleted!",
+        deletedCount === 1
+            ? "The visualization has been deleted successfully."
+            : `${deletedCount} visualizations have been deleted successfully.`
+    );
+
+    window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+    );
+}
+
+// ========================================
+// INITIALIZE GALLERY CHARTS
+// ========================================
+
+
+(function () {
+
+    function initializeGalleryCharts() {
+
+        const elements = document.querySelectorAll(
+            ".visualization-card-preview"
+        );
+
+        elements.forEach(function (element) {
+
+            try {
+
+                const configId = element.dataset.configId;
+                const configElement = document.getElementById(configId);
+
+                if (!configElement) {
+                    throw new Error(
+                        "Configuration not found: " + configId
+                    );
+                }
+
+                const config = JSON.parse(
+                    configElement.textContent
+                );
+
+                if (typeof window.renderVisualization !== "function") {
+                    throw new Error(
+                        "renderVisualization is unavailable."
+                    );
+                }
+
+                const chart = window.renderVisualization(
+                    element,
+                    element.dataset.chartType,
+                    config,
+                    element.dataset.chartName
+                );
+
+                if (!chart && element.dataset.chartType !== "table") {
+                    throw new Error(
+                        "Renderer returned an empty chart."
+                    );
+                }
+
+                if (!chart) return;
+
+                // Resize after initial layout
+                requestAnimationFrame(function () {
+                    chart.resize();
+                });
+
+                // Watch card size changes
+                if (typeof ResizeObserver !== "undefined") {
+
+                    if (element._galleryResizeObserver) {
+                        element._galleryResizeObserver.disconnect();
+                    }
+
+                    const observer = new ResizeObserver(function () {
+                        chart.resize();
+                    });
+
+                    observer.observe(element);
+                    element._galleryResizeObserver = observer;
+
+                    observer.observe(element);
+
+                    element._galleryResizeObserver = observer;
+
+                }
+
+            } catch (error) {
+
+                element.innerHTML = `
+                    <div style="padding:16px;color:#dc2626;font-size:12px;">
+                        ${error.message}
+                    </div>
+                `;
+
+                console.error("Gallery chart error:", error);
+
+            }
+
+        });
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeGalleryCharts
+        );
+
+    } else {
+
+        initializeGalleryCharts();
+
+    }
+
+})();
+
+
+
+// ========================================
+// DELETE MODE & MULTIPLE SELECTION
+// ========================================
+
+(function () {
+
+    const checkboxes = document.querySelectorAll(
+        ".visualization-checkbox"
+    );
+
+    const selectControls = document.querySelectorAll(
+        ".visualization-select-control"
+    );
+
+    const selectAll = document.getElementById(
+        "selectAllVisualizations"
+    );
+
+    const selectAllWrapper = document.getElementById(
+        "selectAllWrapper"
+    );
+
+    const toggleButton = document.getElementById(
+        "toggleDeleteMode"
+    );
+
+    const deleteButton = document.getElementById(
+        "deleteSelectedButton"
+    );
+
+    const cancelButton = document.getElementById(
+        "cancelDeleteMode"
+    );
+
+    const selectedCount = document.getElementById(
+        "selectedCount"
+    );
+
+    if (!toggleButton) {
+        return;
+    }
+
+    function updateSelection() {
+
+        const checked = document.querySelectorAll(
+            ".visualization-checkbox:checked"
+        );
+
+        const count = checked.length;
+
+        selectedCount.textContent = count;
+
+        deleteButton.disabled = count === 0;
+
+        selectAll.checked =
+            count === checkboxes.length && count > 0;
+
+        selectAll.indeterminate =
+            count > 0 && count < checkboxes.length;
+
+    }
+
+
+    function setDeleteMode(enabled) {
+
+        selectControls.forEach(function (control) {
+
+            control.style.display = enabled ? "flex" : "none";
+
+        });
+
+        selectAllWrapper.style.display =
+            enabled ? "flex" : "none";
+
+        deleteButton.style.display =
+            enabled ? "inline-flex" : "none";
+
+        cancelButton.style.display =
+            enabled ? "inline-flex" : "none";
+
+        toggleButton.style.display =
+            enabled ? "none" : "inline-flex";
+
+
+        if (!enabled) {
+
+            checkboxes.forEach(function (checkbox) {
+
+                checkbox.checked = false;
+
+            });
+
+            selectAll.checked = false;
+            selectAll.indeterminate = false;
+
+            updateSelection();
+
+        }
+
+    }
+
+
+    // Individual checkbox
+
+    checkboxes.forEach(function (checkbox) {
+
+        checkbox.addEventListener("change", updateSelection);
+
+    });
+
+
+    // Select all
+
+    selectAll.addEventListener("change", function () {
+
+        checkboxes.forEach(function (checkbox) {
+
+            checkbox.checked = selectAll.checked;
+
+        });
+
+        updateSelection();
+
+    });
+
+
+    // Enter delete mode
+
+    toggleButton.addEventListener("click", function () {
+
+        setDeleteMode(true);
+
+    });
+
+
+    // Cancel delete mode
+
+    cancelButton.addEventListener("click", function () {
+
+        setDeleteMode(false);
+
+    });
+
+
+    updateSelection();
+
+})();
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get("created") === "1") {
+        showSuccess(
+            "Visualization Created!",
+            "Your visualization has been saved successfully."
+        );
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+    }
+
+</script>
+
+{% endblock %}
+

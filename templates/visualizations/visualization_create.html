@@ -1,0 +1,848 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Visualization{% else %}Create Visualization{% endif %} | Universal Dashboard Studio{% endblock %}
+
+{% block content %}
+
+<div class="visualization-form-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>{% if is_edit %}Edit Visualization{% else %}Create Visualization{% endif %}</h1>
+            <p>
+                {% if is_edit %}
+                    Edit your visualization
+                {% else %}
+                    Build a reusable visualization for your dashboards.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="visualization-form-card">
+
+        {% if error %}
+            <div class="visualization-form-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="visualization-builder-grid">
+
+                <!-- LEFT COLUMN -->
+                <div class="visualization-builder-left">
+
+                    <!-- 01 GENERAL INFORMATION -->
+                    <section class="visualization-form-section">
+
+                        <div class="visualization-section-heading">
+                            <span>01</span>
+                            <div>
+                                <h3>General Information</h3>
+                                <p>Identify your visualization.</p>
+                            </div>
+                        </div>
+
+                        <div class="visualization-field">
+                            <label for="name">Visualization Name <span>*</span></label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="e.g. Monthly Sales Performance"
+                                value="{{ request.POST.name|default:visualization.name|default:'' }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="visualization-field">
+                            <label for="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="4"
+                                placeholder="Explain what this visualization represents..."
+                            >{{ request.POST.description|default:visualization.description|default:'' }}</textarea>
+                            <small>Optional. Add context to help users understand the chart.</small>
+                        </div>
+
+                    </section>
+
+                    <!-- 02 VISUALIZATION TYPE -->
+                    <section class="visualization-form-section">
+
+                        <div class="visualization-section-heading">
+                            <span>02</span>
+                            <div>
+                                <h3>Visualization Type</h3>
+                                <p>Select how your data will be presented.</p>
+                            </div>
+                        </div>
+
+                        {% for group in chart_categories %}
+                            <div class="chart-category">
+
+                                <h4>{{ group.name }}</h4>
+
+                                <div class="chart-type-grid">
+
+                                    {% for value, label in group.charts %}
+                                        <label class="chart-type-option">
+
+                                            <input
+                                                type="radio"
+                                                name="chart_type"
+                                                value="{{ value }}"
+                                                {% if request.method == "POST" %}
+                                                    {% if request.POST.chart_type == value %}checked{% endif %}
+                                                {% elif is_edit %}
+                                                    {% if visualization.chart_type == value %}checked{% endif %}
+                                                {% elif value == "bar" %}
+                                                    checked
+                                                {% endif %}
+                                                required
+                                            >
+
+                                            <div class="chart-type-card">
+
+                                                <div class="chart-type-icon">
+                                                    {% if value == "bar" %}▥
+                                                    {% elif value == "horizontal_bar" %}☷
+                                                    {% elif value == "stacked_bar" %}▤
+                                                    {% elif value == "histogram" %}▥
+                                                    {% elif value == "waterfall" %}▨
+                                                    {% elif value == "line" %}⌁
+                                                    {% elif value == "area" %}▧
+                                                    {% elif value == "stacked_area" %}▨
+                                                    {% elif value == "combo" %}⌁
+                                                    {% elif value == "pie" %}◔
+                                                    {% elif value == "doughnut" %}◉
+                                                    {% elif value == "treemap" %}▦
+                                                    {% elif value == "funnel" %}▽
+                                                    {% elif value == "scatter" %}⠿
+                                                    {% elif value == "bubble" %}◉
+                                                    {% elif value == "radar" %}✳
+                                                    {% elif value == "heatmap" %}▦
+                                                    {% elif value == "gauge" %}◴
+                                                    {% elif value == "boxplot" %}▥
+                                                    {% elif value == "sankey" %}⟿
+                                                    {% elif value == "table" %}▤
+                                                    {% endif %}
+                                                </div>
+
+                                                <strong>{{ label }}</strong>
+
+                                                <small>
+                                                    {% if value == "bar" %}Compare values across categories.
+                                                    {% elif value == "horizontal_bar" %}Compare values horizontally.
+                                                    {% elif value == "stacked_bar" %}Compare multiple data series.
+                                                    {% elif value == "histogram" %}Show frequency distributions.
+                                                    {% elif value == "waterfall" %}Track cumulative changes.
+                                                    {% elif value == "line" %}Display trends over time.
+                                                    {% elif value == "area" %}Visualize trends and magnitude.
+                                                    {% elif value == "stacked_area" %}Show cumulative trends by category.
+                                                    {% elif value == "combo" %}Combine different chart series.
+                                                    {% elif value == "pie" %}Show proportions of a whole.
+                                                    {% elif value == "doughnut" %}Compare proportional values.
+                                                    {% elif value == "treemap" %}Show hierarchical proportions.
+                                                    {% elif value == "funnel" %}Visualize stages and conversion.
+                                                    {% elif value == "scatter" %}Explore relationships between values.
+                                                    {% elif value == "bubble" %}Compare three dimensions of data.
+                                                    {% elif value == "radar" %}Compare multiple indicators.
+                                                    {% elif value == "heatmap" %}Display data intensity using colors.
+                                                    {% elif value == "gauge" %}Show progress toward a target.
+                                                    {% elif value == "boxplot" %}Analyze statistical distributions.
+                                                    {% elif value == "sankey" %}Visualize flows between stages.
+                                                    {% elif value == "table" %}Display detailed data records.
+                                                    {% endif %}
+                                                </small>
+
+                                            </div>
+                                        </label>
+                                    {% endfor %}
+
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                    </section>
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="visualization-builder-right">
+
+                    <!-- 03 CHART CONFIGURATION -->
+                    <section class="visualization-form-section">
+
+                        <div class="visualization-section-heading">
+                            <span>03</span>
+                            <div>
+                                <h3>Chart Configuration</h3>
+                                <p>Customize the appearance of your visualization.</p>
+                            </div>
+                        </div>
+
+                        <div class="visualization-field">
+                            <label for="chart_title">Chart Title</label>
+                            <input
+                                type="text"
+                                id="chart_title"
+                                name="chart_title"
+                                placeholder="e.g. Monthly Performance Overview"
+                                value="{{ request.POST.chart_title|default:visualization.chart_config.title|default:'' }}"
+                            >
+                            <small>Optional title displayed above the chart.</small>
+                        </div>
+
+                        <div class="visualization-field">
+                            <label for="x_axis_label">X-Axis Label</label>
+                            <input
+                                type="text"
+                                id="x_axis_label"
+                                name="x_axis_label"
+                                placeholder="e.g. Month"
+                                value="{{ request.POST.x_axis_label|default:visualization.chart_config.x_axis_label|default:'' }}"
+                            >
+                        </div>
+
+                        <div class="visualization-field">
+                            <label for="y_axis_label">Y-Axis Label</label>
+                            <input
+                                type="text"
+                                id="y_axis_label"
+                                name="y_axis_label"
+                                placeholder="e.g. Revenue"
+                                value="{{ request.POST.y_axis_label|default:visualization.chart_config.y_axis_label|default:'' }}"
+                            >
+                        </div>
+
+                        
+                        <div class="visualization-field">
+                            <label for="color_palette">Chart Color</label>
+
+                            <div class="color-picker-wrapper">
+                                <input
+                                    type="color"
+                                    id="color_palette"
+                                    name="color_palette"
+                                    value="{{ request.POST.color_palette|default:visualization.chart_config.color_palette|default:'#2563eb' }}"
+                                >
+                                <span id="color-value">{{ request.POST.color_palette|default:visualization.chart_config.color_palette|default:'#2563eb'|upper }}</span>
+                            </div>
+
+                            <small>Choose a custom color for your visualization.</small>
+                        </div>
+
+
+                        <div class="visualization-field">
+                            <label>Display Options</label>
+
+                            <label class="visualization-checkbox">
+                                <input
+                                    type="checkbox"
+                                    name="show_legend"
+                                    {% if request.method == "POST" %}
+                                        {% if request.POST.show_legend %}checked{% endif %}
+                                    {% elif visualization.chart_config.show_legend %}
+                                        checked
+                                    {% endif %}
+                                >
+                                <span>Show Legend</span>
+                            </label>
+
+                            <label class="visualization-checkbox">
+                                <input
+                                    type="checkbox"
+                                    name="show_labels"
+                                    {% if request.method == "POST" %}
+                                        {% if request.POST.show_labels %}checked{% endif %}
+                                    {% elif visualization.chart_config.show_labels %}
+                                        checked
+                                    {% endif %}
+                                >
+                                <span>Show Data Labels</span>
+                            </label>
+                        </div>
+
+                    </section>
+
+                    <!-- 04 LIVE PREVIEW -->
+                    <section class="visualization-form-section">
+
+                        <div class="visualization-section-heading">
+                            <span>04</span>
+                            <div>
+                                <h3>Live Preview</h3>
+                                <p>Preview how your visualization will look.</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-preview-container">
+                            <div class="chart-preview-header">
+                                <div>
+                                    <h4 id="preview-chart-title">Visualization Preview</h4>
+                                </div>
+                            </div>
+
+                            <div
+                                id="chart-preview"
+                                style="width: 100%; height: 380px;"
+                            ></div>
+                        </div>
+
+                    </section>
+
+                    <!-- FORM ACTIONS -->
+                    <div class="visualization-form-footer">
+
+                        <a
+                            href="{% if is_edit %}{% url 'visualizations:detail' visualization.id %}{% else %}{% url 'visualizations:list' %}{% endif %}"
+                            class="button-outline"
+                        >
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="button-primary">
+                            {% if is_edit %}Save Changes{% else %}Create Visualization{% endif %}
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const chartElement = document.getElementById("chart-preview");
+
+    if (!chartElement || typeof echarts === "undefined") return;
+
+    let chart = null;
+
+    const chartTypes = document.querySelectorAll('input[name="chart_type"]');
+    const chartTitle = document.getElementById("chart_title");
+    const xAxisLabel = document.getElementById("x_axis_label");
+    const yAxisLabel = document.getElementById("y_axis_label");
+    const colorPalette = document.getElementById("color_palette");
+    const colorValue = document.getElementById("color-value");
+
+    colorPalette.addEventListener("input", function () {
+        colorValue.textContent = this.value.toUpperCase();
+    });
+
+    const showLegend = document.querySelector('input[name="show_legend"]');
+    const showLabels = document.querySelector('input[name="show_labels"]');
+    const previewTitle = document.getElementById("preview-chart-title");
+
+    const defaultColor = "#2563eb";
+
+    const sampleData = {
+        categories: ["January", "February", "March", "April", "May", "June"],
+        values: [120, 200, 150, 280, 220, 310],
+        secondValues: [90, 160, 130, 210, 180, 250]
+    };
+
+    function getSelectedChart() {
+        return document.querySelector(
+            'input[name="chart_type"]:checked'
+        )?.value || "bar";
+    }
+
+    function renderTable() {
+        const table = document.createElement("table");
+
+        table.style.width = "100%";
+        table.style.borderCollapse = "collapse";
+        table.style.fontSize = "14px";
+        table.style.color = "#172033";
+
+        const headers = ["Category", "Series A", "Series B"];
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        headers.forEach(header => {
+            const th = document.createElement("th");
+            th.textContent = header;
+            th.style.padding = "14px";
+            th.style.textAlign = "left";
+            th.style.background = "#eff6ff";
+            th.style.borderBottom = "1px solid #e2e8f0";
+            headerRow.appendChild(th);
+        });
+
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+
+        sampleData.categories.forEach((category, index) => {
+            const row = document.createElement("tr");
+
+            [
+                category,
+                sampleData.values[index],
+                sampleData.secondValues[index]
+            ].forEach(value => {
+                const td = document.createElement("td");
+                td.textContent = value;
+                td.style.padding = "14px";
+                td.style.borderBottom = "1px solid #e2e8f0";
+                row.appendChild(td);
+            });
+
+            tbody.appendChild(row);
+        });
+
+        table.appendChild(tbody);
+        chartElement.style.overflowX = "auto";
+        chartElement.appendChild(table);
+    }
+
+    function createColorShades(hex, count = 8) {
+        const cleanHex = hex.replace("#", "");
+
+        const r = parseInt(cleanHex.substring(0, 2), 16);
+        const g = parseInt(cleanHex.substring(2, 4), 16);
+        const b = parseInt(cleanHex.substring(4, 6), 16);
+
+        const shades = [];
+
+        for (let i = 0; i < count; i++) {
+            const factor = 0.65 - (i / (count - 1)) * 0.85;
+
+            const mix = (value) => {
+                return factor >= 0
+                    ? Math.round(value + (255 - value) * factor)
+                    : Math.round(value * (1 + factor));
+            };
+
+            const toHex = (value) =>
+                mix(value).toString(16).padStart(2, "0");
+
+            shades.push(`#${toHex(r)}${toHex(g)}${toHex(b)}`);
+        }
+
+        return shades;
+    }
+
+    function updatePreview() {
+        const type = getSelectedChart();
+        const title = chartTitle.value || "Visualization Preview";
+        const xLabel = xAxisLabel.value || "";
+        const yLabel = yAxisLabel.value || "";
+        const colors = createColorShades(
+            colorPalette.value || defaultColor
+        );
+        const legend = showLegend.checked;
+        const labels = showLabels.checked;
+
+        previewTitle.textContent = title;
+
+        // Bersihkan chart sebelumnya sebelum membuat preview baru.
+        if (chart && !chart.isDisposed()) {
+            chart.dispose();
+        }
+
+        chart = null;
+        chartElement.innerHTML = "";
+        chartElement.style.overflowX = "hidden";
+
+        // Data Table menggunakan HTML, bukan ECharts.
+        if (type === "table") {
+            renderTable();
+            return;
+        }
+
+        // Buat instance ECharts baru untuk chart non-table.
+        chart = echarts.init(chartElement);
+
+        const baseOption = {
+            color: colors,
+            title: {
+                show: false
+            },
+            tooltip: {
+                trigger: "item"
+            },
+            legend: {
+                show: legend,
+                bottom: 5
+            },
+            grid: {
+                left: 55,
+                right: 25,
+                top: 30,
+                bottom: legend ? 55 : 35,
+                containLabel: true
+            }
+        };
+
+        const categoryAxis = {
+            type: "category",
+            name: xLabel,
+            data: sampleData.categories
+        };
+
+        const valueAxis = {
+            type: "value",
+            name: yLabel
+        };
+
+        let option = { ...baseOption };
+
+        // BAR CHARTS
+        if (["bar", "horizontal_bar", "stacked_bar"].includes(type)) {
+            const horizontal = type === "horizontal_bar";
+
+            option.xAxis = horizontal ? valueAxis : categoryAxis;
+            option.yAxis = horizontal ? categoryAxis : valueAxis;
+
+            option.series = [
+                {
+                    name: "Series A",
+                    type: "bar",
+                    stack: type === "stacked_bar" ? "total" : undefined,
+                    data: sampleData.values,
+                    itemStyle: {
+                        color: (params) =>
+                            colors[
+                                (params.dataIndex +
+                                params.seriesIndex * sampleData.categories.length) %
+                                colors.length
+                            ]
+                    },
+                    label: {
+                        show: labels,
+                        position: horizontal ? "right" : "top"
+                    }
+                },
+                {
+                    name: "Series B",
+                    type: "bar",
+                    stack: type === "stacked_bar" ? "total" : undefined,
+                    data: sampleData.secondValues,
+                    itemStyle: {
+                        color: (params) =>
+                            colors[
+                                (params.dataIndex +
+                                params.seriesIndex * sampleData.categories.length) %
+                                colors.length
+                            ]
+                    }
+                }
+            ];
+        }
+
+        // LINE AND AREA CHARTS
+        else if (["line", "area", "stacked_area"].includes(type)) {
+            option.xAxis = categoryAxis;
+            option.yAxis = valueAxis;
+
+            option.series = [
+                {
+                    name: "Series A",
+                    type: "line",
+                    smooth: true,
+                    stack: type === "stacked_area" ? "total" : undefined,
+                    areaStyle: type !== "line" ? {} : undefined,
+                    data: sampleData.values,
+                    label: { show: labels }
+                },
+                {
+                    name: "Series B",
+                    type: "line",
+                    smooth: true,
+                    stack: type === "stacked_area" ? "total" : undefined,
+                    areaStyle: type === "stacked_area" ? {} : undefined,
+                    data: sampleData.secondValues
+                }
+            ];
+        }
+
+        // PIE AND DOUGHNUT
+        else if (["pie", "doughnut"].includes(type)) {
+            option.series = [{
+                name: "Sample Data",
+                type: "pie",
+                radius: type === "doughnut" ? ["40%", "70%"] : "65%",
+                data: sampleData.categories.map((name, index) => ({
+                    name: name,
+                    value: sampleData.values[index]
+                })),
+                label: { show: labels }
+            }];
+        }
+
+        // SCATTER AND BUBBLE
+        else if (["scatter", "bubble"].includes(type)) {
+            option.xAxis = { type: "value", name: xLabel };
+            option.yAxis = { type: "value", name: yLabel };
+
+            option.series = [{
+                name: "Sample Data",
+                type: "scatter",
+                symbolSize: type === "bubble" ? 24 : 12,
+                data: sampleData.values.map((value, index) => [
+                    index + 1,
+                    value
+                ])
+            }];
+        }
+
+        // RADAR
+        else if (type === "radar") {
+            option.radar = {
+                indicator: sampleData.categories.map(name => ({
+                    name: name,
+                    max: 350
+                }))
+            };
+
+            option.series = [{
+                type: "radar",
+                data: [
+                    { name: "Series A", value: sampleData.values },
+                    { name: "Series B", value: sampleData.secondValues }
+                ]
+            }];
+        }
+
+        // GAUGE
+        else if (type === "gauge") {
+            option.series = [{
+                type: "gauge",
+                progress: { show: true },
+                detail: {
+                    valueAnimation: true,
+                    formatter: "{value}%"
+                },
+                data: [{ value: 72, name: "Completion" }]
+            }];
+        }
+
+        // FUNNEL
+        else if (type === "funnel") {
+            option.series = [{
+                type: "funnel",
+                data: sampleData.categories.map((name, index) => ({
+                    name: name,
+                    value: sampleData.values[index]
+                })),
+                label: { show: labels }
+            }];
+        }
+
+        // TREEMAP
+        else if (type === "treemap") {
+            option.series = [{
+                type: "treemap",
+                data: sampleData.categories.map((name, index) => ({
+                    name: name,
+                    value: sampleData.values[index]
+                }))
+            }];
+        }
+
+        // HEATMAP
+        else if (type === "heatmap") {
+            option.xAxis = categoryAxis;
+            option.yAxis = {
+                type: "category",
+                data: ["Series A", "Series B"]
+            };
+
+            option.visualMap = {
+                min: 0,
+                max: 350,
+                calculable: true,
+                orient: "horizontal",
+                left: "center",
+                bottom: 0
+            };
+
+            option.series = [{
+                type: "heatmap",
+                data: sampleData.values.map((value, index) => [
+                    index, 0, value
+                ]).concat(
+                    sampleData.secondValues.map((value, index) => [
+                        index, 1, value
+                    ])
+                )
+            }];
+        }
+
+        // HISTOGRAM
+        else if (type === "histogram") {
+            option.xAxis = {
+                type: "category",
+                name: xLabel,
+                data: ["0–50", "51–100", "101–150", "151–200", "201–250", "251–300"]
+            };
+            option.yAxis = valueAxis;
+
+            option.series = [{
+                name: "Frequency",
+                type: "bar",
+                barWidth: "100%",
+                data: [3, 8, 12, 9, 6, 2],
+                label: { show: labels, position: "top" }
+            }];
+        }
+
+        // WATERFALL
+        else if (type === "waterfall") {
+            const changes = [120, 80, -50, 100, -30, 90];
+            let runningTotal = 0;
+            const base = [];
+            const increase = [];
+            const decrease = [];
+
+            changes.forEach(value => {
+                if (value >= 0) {
+                    base.push(runningTotal);
+                    increase.push(value);
+                    decrease.push(0);
+                } else {
+                    base.push(runningTotal + value);
+                    increase.push(0);
+                    decrease.push(Math.abs(value));
+                }
+
+                runningTotal += value;
+            });
+
+            option.xAxis = categoryAxis;
+            option.yAxis = valueAxis;
+
+            option.series = [
+                {
+                    name: "Base",
+                    type: "bar",
+                    stack: "total",
+                    itemStyle: { color: "transparent" },
+                    emphasis: { itemStyle: { color: "transparent" } },
+                    data: base
+                },
+                {
+                    name: "Increase",
+                    type: "bar",
+                    stack: "total",
+                    data: increase,
+                    label: { show: labels, position: "top" }
+                },
+                {
+                    name: "Decrease",
+                    type: "bar",
+                    stack: "total",
+                    data: decrease,
+                    itemStyle: { color: "#ef4444" },
+                    label: { show: labels, position: "bottom" }
+                }
+            ];
+        }
+
+        // COMBO
+        else if (type === "combo") {
+            option.xAxis = categoryAxis;
+            option.yAxis = valueAxis;
+
+            option.series = [
+                {
+                    name: "Revenue",
+                    type: "bar",
+                    data: sampleData.values,
+                    label: { show: labels, position: "top" }
+                },
+                {
+                    name: "Growth",
+                    type: "line",
+                    smooth: true,
+                    data: sampleData.secondValues,
+                    label: { show: labels }
+                }
+            ];
+        }
+
+        // BOXPLOT
+        else if (type === "boxplot") {
+            option.xAxis = {
+                type: "category",
+                data: ["Group A", "Group B", "Group C"]
+            };
+            option.yAxis = valueAxis;
+
+            option.series = [{
+                name: "Distribution",
+                type: "boxplot",
+                data: [
+                    [10, 20, 30, 40, 50],
+                    [15, 25, 35, 45, 65],
+                    [5, 18, 28, 38, 55]
+                ]
+            }];
+        }
+
+        // SANKEY
+        else if (type === "sankey") {
+            option.series = [{
+                type: "sankey",
+                data: [
+                    { name: "Visitors" },
+                    { name: "Interested" },
+                    { name: "Registered" },
+                    { name: "Customers" }
+                ],
+                links: [
+                    { source: "Visitors", target: "Interested", value: 100 },
+                    { source: "Interested", target: "Registered", value: 65 },
+                    { source: "Registered", target: "Customers", value: 40 }
+                ],
+                emphasis: { focus: "adjacency" },
+                label: { show: true }
+            }];
+        }
+
+        chart.setOption(option, true);
+    }
+
+    [
+        ...chartTypes,
+        chartTitle,
+        xAxisLabel,
+        yAxisLabel,
+        colorPalette,
+        showLegend,
+        showLabels
+    ].forEach(element => {
+        element.addEventListener("change", updatePreview);
+        element.addEventListener("input", updatePreview);
+    });
+
+    updatePreview();
+
+    window.addEventListener("resize", function () {
+        if (chart && !chart.isDisposed()) {
+            chart.resize();
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboards | Universal Dashboard Studio{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>My Dashboards</h1>
+        <p>Manage, organize, and access your dashboards.</p>
+    </div>
+
+    <a href="{% url 'dashboards:create' %}" class="button-primary">
+        Create Dashboard
+    </a>
+</div>
+
+<div class="dashboard-toolbar">
+    <div>
+        <h2>All Dashboards</h2>
+        <p>{{ dashboards.count }} dashboard(s) created.</p>
+    </div>
+</div>
+
+{% if dashboards %}
+<div class="dashboard-grid">
+    {% for dashboard in dashboards %}
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon">▦</div>
+
+        <div class="dashboard-card-content">
+            <h3>{{ dashboard.name }}</h3>
+
+            <p>
+                {{ dashboard.description|default:"No description provided." }}
+            </p>
+
+            <small>
+                Last updated: {{ dashboard.updated_at|date:"d M Y, H:i" }}
+            </small>
+        </div>
+
+        <div class="dashboard-card-footer">
+            <a href="{% url 'dashboards:detail' dashboard.id %}" class="button-secondary">
+                Open Dashboard
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="dashboard-empty-state">
+    <div class="empty-icon">▦</div>
+    <h3>No dashboards yet</h3>
+    <p>
+        You haven't created any dashboards.
+        Start building your first dashboard.
+    </p>
+
+    <a href="{% url 'dashboards:create' %}" class="button-primary">
+        Create Your First Dashboard
+    </a>
+</div>
+{% endif %}
+{% endblock %}
