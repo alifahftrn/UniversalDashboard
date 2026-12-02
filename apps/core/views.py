@@ -86,7 +86,11 @@ def get_page_context(page_key, user):
             "key": key,
             "title": value["title"],
             "icon": value["icon"],
-            "url_name": f"core:{key}",
+            "url_name": (
+                "visualizations:list"
+                if key == "visualization-builder"
+                else f"core:{key}"
+            ),
         }
         for key, value in PAGES.items()
         if key in allowed_pages

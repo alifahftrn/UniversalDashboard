@@ -1,0 +1,278 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ visualization.name }} | Universal Dashboard Studio{% endblock %}
+
+{% block content %}
+
+<div class="visualization-form-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-heading">
+        <div>
+            <h1>{{ visualization.name }}</h1>
+            <p>{{ visualization.description|default:"Visualization details and preview." }}</p>
+        </div>
+
+        <div class="detail-header-actions">
+            <a href="{% url 'visualizations:list' %}" class="detail-back-button">
+                <span aria-hidden="true">←</span>
+                Back to Gallery
+            </a>
+
+            <a
+                href="{% url 'visualizations:edit' visualization.id %}"
+                class="detail-edit-button"
+            >
+                Edit Visualization
+            </a>
+        </div>
+    </div>
+
+
+    <div class="visualization-form-card">
+
+        <div class="visualization-builder-grid">
+
+            <!-- LEFT COLUMN -->
+            <div class="visualization-builder-left">
+
+                <!-- 01 VISUALIZATION INFORMATION -->
+                <section class="visualization-form-section">
+
+                    <div class="visualization-section-heading">
+                        <span>01</span>
+                        <div>
+                            <h3>Visualization Information</h3>
+                            <p>Basic information about this visualization.</p>
+                        </div>
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Visualization Name</label>
+                        <input
+                            type="text"
+                            value="{{ visualization.name }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Chart Type</label>
+                        <input
+                            type="text"
+                            value="{{ visualization.get_chart_type_display }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Description</label>
+                        <textarea rows="4" readonly>{{ visualization.description }}</textarea>
+                    </div>
+
+                </section>
+
+
+                <!-- 02 CHART CONFIGURATION -->
+                <section class="visualization-form-section">
+
+                    <div class="visualization-section-heading">
+                        <span>02</span>
+                        <div>
+                            <h3>Chart Configuration</h3>
+                            <p>Current appearance and display settings.</p>
+                        </div>
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Chart Title</label>
+                        <input
+                            type="text"
+                            value="{{ visualization.chart_config.title|default:'' }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>X-Axis Label</label>
+                        <input
+                            type="text"
+                            value="{{ visualization.chart_config.x_axis_label|default:'' }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Y-Axis Label</label>
+                        <input
+                            type="text"
+                            value="{{ visualization.chart_config.y_axis_label|default:'' }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Chart Color</label>
+
+                        <div class="color-picker-wrapper">
+                            <input
+                                type="color"
+                                value="{{ visualization.chart_config.color_palette|default:'#2563eb' }}"
+                                disabled
+                            >
+
+                            <span>
+                                {{ visualization.chart_config.color_palette|default:'#2563eb'|upper }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="visualization-field">
+                        <label>Display Options</label>
+
+                        <label class="visualization-checkbox">
+                            <input
+                                type="checkbox"
+                                {% if visualization.chart_config.show_legend %}checked{% endif %}
+                                disabled
+                            >
+                            <span>Show Legend</span>
+                        </label>
+
+                        <label class="visualization-checkbox">
+                            <input
+                                type="checkbox"
+                                {% if visualization.chart_config.show_labels %}checked{% endif %}
+                                disabled
+                            >
+                            <span>Show Data Labels</span>
+                        </label>
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- RIGHT COLUMN: CHART PREVIEW ONLY -->
+            <div class="visualization-builder-right">
+
+                <section class="visualization-form-section">
+
+                    <div class="visualization-section-heading">
+                        <span>03</span>
+                        <div>
+                            <h3>Chart Preview</h3>
+                            <p>Preview of your saved visualization.</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-preview-container">
+
+                        <div
+                            id="detail-chart-preview"
+                            class="visualization-card-preview"
+                            data-chart-type="{{ visualization.chart_type }}"
+                            data-chart-name="{{ visualization.name }}"
+                            data-config-id="detail-chart-config"
+                            style="width: 100%; height: 420px;"
+                        ></div>
+
+                        {{ visualization.chart_config|json_script:"detail-chart-config" }}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="{% static 'js/chart-renderer.js' %}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // UPDATED NOTIFICATION
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get("updated") === "1") {
+
+        showSuccess(
+            "Changes Saved!",
+            "Your visualization has been updated successfully."
+        );
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+    }
+
+
+    // CHART PREVIEW
+    const chartElement = document.getElementById("detail-chart-preview");
+
+    if (!chartElement) return;
+
+    try {
+
+        const configElement = document.getElementById(
+            chartElement.dataset.configId
+        );
+
+        if (!configElement) {
+            throw new Error("Chart configuration not found.");
+        }
+
+        const config = JSON.parse(configElement.textContent);
+
+        if (typeof window.renderVisualization !== "function") {
+            throw new Error("Chart renderer is not available.");
+        }
+
+        const chart = window.renderVisualization(
+            chartElement,
+            chartElement.dataset.chartType,
+            config,
+            chartElement.dataset.chartName
+        );
+
+        if (chart && typeof chart.resize === "function") {
+            window.addEventListener("resize", function () {
+                chart.resize();
+            });
+        }
+
+    } catch (error) {
+
+        console.error("Visualization preview error:", error);
+
+        chartElement.innerHTML = `
+            <div style="
+                padding: 20px;
+                color: #dc2626;
+                font-size: 13px;
+            ">
+                Unable to load chart preview.
+            </div>
+        `;
+    }
+
+});
+</script>
+
+{% endblock %}

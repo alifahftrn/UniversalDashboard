@@ -10,6 +10,8 @@ admin.site.index_title = "Administration Workspace"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
+    path("dashboards/", include("apps.dashboards.urls")),
+    path("visualize/", include("apps.visualizations.urls")),
     path("", include("apps.core.urls")),
 ]
 

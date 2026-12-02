@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Dashboard | Universal Dashboard Studio{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Create Dashboard</h1>
+        <p>Create a new workspace to organize your data visualizations.</p>
+    </div>
+</div>
+
+<div class="create-dashboard-container">
+    <div class="create-dashboard-card">
+
+        <div class="form-card-heading">
+            <div class="form-icon">▦</div>
+            <div>
+                <h2>Dashboard Information</h2>
+                <p>Give your dashboard a name and description.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="name">Dashboard Name <span>*</span></label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="e.g. Sales Performance Overview"
+                    required
+                >
+                <small>Choose a clear name for your dashboard.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Describe what this dashboard is used for..."
+                ></textarea>
+                <small>Optional. You can add more details later.</small>
+            </div>
+
+            {% if error %}
+                <div class="form-error">{{ error }}</div>
+            {% endif %}
+
+            <div class="form-actions">
+                <a href="{% url 'dashboards:list' %}" class="button-cancel">
+                    Cancel
+                </a>
+                <button type="submit" class="button-primary">
+                    Create Dashboard
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

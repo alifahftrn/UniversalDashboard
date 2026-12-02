@@ -1,0 +1,921 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ dashboard.name }} | Universal Dashboard Studio{% endblock %}
+
+{% block content %}
+
+<div class="workspace-header">
+    <div>
+        <a href="{% url 'dashboards:list' %}" class="back-link">
+            Back to Dashboards
+        </a>
+
+        <h1>{{ dashboard.name }}</h1>
+        <p>{{ dashboard.description|default:"Your dashboard workspace." }}</p>
+    </div>
+
+    <div class="workspace-header-actions">
+        {% if widgets %}
+            <button type="button" class="button-outline" id="edit-layout-btn">
+                Edit Layout
+            </button>
+
+            <button type="button" class="button-primary" id="save-layout-btn" hidden>
+                Save Layout
+            </button>
+        {% endif %}
+
+        <button type="button" class="button-primary" id="add-widget-btn">
+            + Add Widget
+        </button>
+    </div>
+</div>
+
+<div class="workspace-info-bar">
+    <div>
+        <span class="status-dot"></span>
+        <strong>Dashboard Workspace</strong>
+        <span class="workspace-info-divider">|</span>
+        <span>{{ widgets|length }} widget(s)</span>
+    </div>
+
+    <div class="workspace-info-right">
+        Last updated: {{ dashboard.updated_at|date:"d M Y, H:i" }}
+    </div>
+</div>
+
+{% if widgets %}
+
+<form
+    method="POST"
+    action="{% url 'dashboards:bulk-remove-widgets' dashboard.id %}"
+    id="bulkRemoveWidgetsForm"
+    data-swal-confirm
+    data-swal-title="Remove selected widgets?"
+    data-swal-text="The selected widgets will be removed from this dashboard. Their saved visualizations will remain available."
+    data-swal-confirm-text="Yes, remove them"
+    data-swal-cancel-text="Cancel"
+>
+    {% csrf_token %}
+
+    <!-- Delete Toolbar -->
+    <div class="dashboard-delete-toolbar">
+
+        <button
+            type="button"
+            class="button-danger"
+            id="toggle-delete-mode"
+        >
+            Delete
+        </button>
+
+        <label
+            id="select-all-wrapper"
+            class="dashboard-select-all"
+            style="display:none;"
+        >
+            <input
+                type="checkbox"
+                id="select-all-widgets"
+            >
+            <span>Select All</span>
+        </label>
+
+        <button
+            type="submit"
+            class="button-danger"
+            id="delete-selected-widgets"
+            style="display:none;"
+            disabled
+        >
+            Delete Selected (<span id="selected-widget-count">0</span>)
+        </button>
+
+        <button
+            type="button"
+            class="button-secondary"
+            id="cancel-delete-mode"
+            style="display:none;"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+    <!-- Dashboard Widgets -->
+    <div class="workspace-canvas">
+
+        <div class="grid-stack" id="dashboard-grid">
+
+            {% for widget in widgets %}
+                <div
+                    class="grid-stack-item"
+                    gs-id="{{ widget.id }}"
+                    gs-x="{{ widget.x }}"
+                    gs-y="{{ widget.y }}"
+                    gs-w="{{ widget.width }}"
+                    gs-h="{{ widget.height }}"
+                    data-widget-id="{{ widget.id }}"
+                >
+                    <div class="grid-stack-item-content dashboard-widget-card">
+
+                        <div class="dashboard-widget-header">
+
+                            <div>
+                                <h3>{{ widget.visualization.name }}</h3>
+                                <small>
+                                    {{ widget.visualization.get_chart_type_display }}
+                                </small>
+                            </div>
+
+                            <div class="dashboard-widget-actions">
+
+                                <label
+                                    class="dashboard-widget-select"
+                                    style="display:none;"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        class="dashboard-widget-checkbox"
+                                        name="widget_ids"
+                                        value="{{ widget.id }}"
+                                    >
+                                    <span>Select</span>
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            id="dashboard-chart-{{ widget.id }}"
+                            class="dashboard-chart-preview"
+                            data-chart-type="{{ widget.visualization.chart_type }}"
+                            data-chart-name="{{ widget.visualization.name }}"
+                            data-config-id="{{ widget.id }}"
+                        ></div>
+
+                        {{ widget.visualization.chart_config|json_script:widget.id }}
+
+                        <p class="dashboard-widget-description">
+                            {{ widget.visualization.description|default:"No description provided." }}
+                        </p>
+
+                        <div class="dashboard-widget-footer">
+                            <a
+                                href="{% url 'visualizations:detail' widget.visualization.id %}"
+                                class="button-secondary"
+                            >
+                                View Details
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</form>
+
+{% else %}
+
+<div class="workspace-empty">
+    <h2>Your dashboard is empty</h2>
+    <p>
+        Click <strong>+ Add Widget</strong> to add your saved visualizations
+        to this dashboard.
+    </p>
+</div>
+
+{% endif %}
+
+
+<!-- Add Widget Modal -->
+<div id="add-widget-modal" class="add-widget-modal" hidden>
+
+    <div class="add-widget-modal-backdrop" id="close-widget-modal"></div>
+
+    <div class="add-widget-modal-content">
+
+        <div class="add-widget-modal-header">
+            <div>
+                <h2>Add Widget</h2>
+                <p>Select a saved visualization for your dashboard.</p>
+            </div>
+
+            <button
+                type="button"
+                class="add-widget-modal-close"
+                id="close-widget-modal-btn"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+        </div>
+
+        {% if available_visualizations %}
+            <form
+                method="POST"
+                action="{% url 'dashboards:add-widget' dashboard.id %}"
+            >
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="visualization_id">Choose Visualization</label>
+
+                    <select name="visualization_id" id="visualization_id" required>
+                        <option value="">Select a visualization</option>
+
+                        {% for visualization in available_visualizations %}
+                            <option value="{{ visualization.id }}">
+                                {{ visualization.name }} -
+                                {{ visualization.get_chart_type_display }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="add-widget-modal-actions">
+                    <a href="{% url 'visualizations:create' %}" class="button-outline">
+                        Create Visualization
+                    </a>
+
+                    <button type="submit" class="button-primary">
+                        Add to Dashboard
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            <div class="add-widget-empty">
+                <p>You don't have any saved visualizations yet.</p>
+
+                <a href="{% url 'visualizations:create' %}" class="button-primary">
+                    Create Visualization
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+
+<style>
+
+/* Add Widget Modal */
+
+.add-widget-modal[hidden] {
+    display: none !important;
+}
+
+.add-widget-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.add-widget-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(3px);
+}
+
+.add-widget-modal-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+    animation: dashboardModalIn 0.22s ease;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+
+.add-widget-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.add-widget-modal-header h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: #1e293b;
+}
+
+.add-widget-modal-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.add-widget-modal-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.add-widget-modal-close:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.add-widget-modal-content .form-group {
+    margin-bottom: 22px;
+}
+
+.add-widget-modal-content select {
+    width: 100%;
+}
+
+.add-widget-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.add-widget-modal-actions .button-primary,
+.add-widget-modal-actions .button-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 42px;
+    height: 42px;
+    padding: 0 18px;
+    margin: 0;
+    line-height: 1;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.add-widget-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.add-widget-empty p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* Dashboard Delete Selected */
+
+.dashboard-delete-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.dashboard-select-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #475569;
+}
+
+.dashboard-widget-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dashboard-widget-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #475569;
+}
+
+.dashboard-widget-select input,
+.dashboard-select-all input {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.dashboard-widget-link {
+    font-size: 12px;
+}
+
+.dashboard-widget-select[style*="display: flex"] ~ .dashboard-widget-link {
+    display: none;
+}
+
+
+/* Responsive */
+
+@media (max-width: 520px) {
+    .add-widget-modal-content {
+        padding: 20px;
+    }
+
+    .add-widget-modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .add-widget-modal-actions > * {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .dashboard-delete-toolbar {
+        justify-content: flex-start;
+    }
+}
+</style>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css"
+/>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
+<script src="{% static 'js/chart-renderer.js' %}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ========================================
+    // SUCCESS NOTIFICATION AFTER DELETE
+    // ========================================
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get("deleted") === "1") {
+        showSuccess(
+            "Widgets Deleted!",
+            "Selected widgets have been removed successfully."
+        );
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+    }
+
+
+    // ========================================
+    // ADD WIDGET MODAL
+    // ========================================
+    const modal = document.getElementById("add-widget-modal");
+    const addWidgetButton = document.getElementById("add-widget-btn");
+    const closeModalButton = document.getElementById("close-widget-modal-btn");
+    const closeModalBackdrop = document.getElementById("close-widget-modal");
+
+    // Move modal outside animated page containers
+    if (modal) {
+        document.body.appendChild(modal);
+    }
+
+    function openWidgetModal() {
+        modal.hidden = false;
+        document.body.classList.add("modal-open");
+    }
+
+    function closeWidgetModal() {
+        modal.hidden = true;
+        document.body.classList.remove("modal-open");
+    }
+
+
+    if (modal && addWidgetButton && closeModalButton && closeModalBackdrop) {
+
+        addWidgetButton.addEventListener("click", openWidgetModal);
+        closeModalButton.addEventListener("click", closeWidgetModal);
+        closeModalBackdrop.addEventListener("click", closeWidgetModal);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !modal.hidden) {
+                closeWidgetModal();
+            }
+        });
+
+    }
+
+
+    // ========================================
+    // RENDER DASHBOARD CHARTS
+    // ========================================
+
+    const chartElements = document.querySelectorAll(
+        ".dashboard-chart-preview"
+    );
+
+    chartElements.forEach(function (chartElement) {
+
+        const configId = chartElement.dataset.configId;
+        const configElement = document.getElementById(configId);
+
+        if (!configElement) return;
+
+        const config = JSON.parse(configElement.textContent);
+
+        // Render chart only once
+        const chart = window.renderVisualization(
+            chartElement,
+            chartElement.dataset.chartType,
+            config,
+            chartElement.dataset.chartName
+        );
+
+        if (chart) {
+
+            chart.setOption({
+                title: {
+                    textStyle: {
+                        fontSize: 13
+                    }
+                },
+                grid: {
+                    left: 45,
+                    right: 35,
+                    top: 50,
+                    bottom: 60,
+                    containLabel: true
+                },
+                xAxis: {
+                    nameLocation: "middle",
+                    nameGap: 28,
+                    nameTextStyle: {
+                        fontSize: 10
+                    }
+                },
+                yAxis: {
+                    nameTextStyle: {
+                        fontSize: 10
+                    }
+                }
+            });
+
+            // Resize after layout is calculated
+            requestAnimationFrame(function () {
+                chart.resize();
+            });
+
+            // Observe widget size changes
+            if (typeof ResizeObserver !== "undefined") {
+
+                const observer = new ResizeObserver(function () {
+                    chart.resize();
+                });
+
+                observer.observe(chartElement);
+
+            }
+
+        }
+
+    });
+
+
+    // ========================================
+    // GRIDSTACK LAYOUT
+    // ========================================
+
+    const gridElement = document.getElementById("dashboard-grid");
+
+    let grid = null;
+
+    if (gridElement) {
+
+        const editButton = document.getElementById("edit-layout-btn");
+        const saveButton = document.getElementById("save-layout-btn");
+
+        grid = GridStack.init({
+            column: 12,
+            cellHeight: 80,
+            margin: 12,
+            float: true,
+            animate: true,
+            disableDrag: true,
+            disableResize: true,
+            resizable: {
+                handles: "se, sw, ne, nw, e, w, n, s"
+            }
+        }, gridElement);
+
+
+        // Edit Layout
+
+        if (editButton && saveButton) {
+
+            editButton.addEventListener("click", function () {
+
+                grid.enable();
+
+                saveButton.hidden = false;
+                editButton.textContent = "Editing Layout";
+                editButton.disabled = true;
+
+            });
+
+
+            // Save Layout
+
+            saveButton.addEventListener("click", async function () {
+
+                const csrfToken = document.querySelector(
+                    "[name=csrfmiddlewaretoken]"
+                )?.value;
+
+                const savedGrid = grid.save(false);
+
+                const layout = savedGrid.map(function (item) {
+                    return {
+                        id: item.id,
+                        x: item.x,
+                        y: item.y,
+                        w: item.w,
+                        h: item.h
+                    };
+                });
+
+                saveButton.disabled = true;
+                saveButton.textContent = "Saving...";
+
+                try {
+
+                    const response = await fetch(
+                        "{% url 'dashboards:save-layout' dashboard.id %}",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": csrfToken
+                            },
+                            body: JSON.stringify({
+                                layout: layout
+                            })
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(
+                            result.error || "Unable to save layout."
+                        );
+                    }
+
+                    grid.disable();
+
+                    saveButton.hidden = true;
+                    editButton.disabled = false;
+                    editButton.textContent = "Edit Layout";
+
+                    showSuccess(
+                        "Dashboard Saved!",
+                        "Your dashboard layout has been saved successfully."
+                    );
+
+                } catch (error) {
+
+                    showError(
+                        "Save Failed!",
+                        error.message
+                    );
+
+                } finally {
+
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save Layout";
+
+                }
+
+            });
+
+        }
+
+
+        // Resize ECharts after GridStack changes
+
+        grid.on("resizestop", function (event, element) {
+
+            const chartElement = element.querySelector(
+                ".dashboard-chart-preview"
+            );
+
+            if (
+                chartElement &&
+                chartElement._chartInstance
+            ) {
+                chartElement._chartInstance.resize();
+            }
+
+        });
+
+    }
+
+
+    // ========================================
+    // DELETE MODE & MULTIPLE SELECTION
+    // ========================================
+
+    const checkboxes = document.querySelectorAll(
+        ".dashboard-widget-checkbox"
+    );
+
+    const selectControls = document.querySelectorAll(
+        ".dashboard-widget-select"
+    );
+
+    const selectAll = document.getElementById(
+        "select-all-widgets"
+    );
+
+    const selectAllWrapper = document.getElementById(
+        "select-all-wrapper"
+    );
+
+    const toggleDeleteButton = document.getElementById(
+        "toggle-delete-mode"
+    );
+
+    const deleteSelectedButton = document.getElementById(
+        "delete-selected-widgets"
+    );
+
+    const cancelDeleteButton = document.getElementById(
+        "cancel-delete-mode"
+    );
+
+    const selectedCount = document.getElementById(
+        "selected-widget-count"
+    );
+
+    const editButton = document.getElementById("edit-layout-btn");
+
+
+    if (
+        toggleDeleteButton &&
+        deleteSelectedButton &&
+        cancelDeleteButton &&
+        selectAll &&
+        selectAllWrapper &&
+        selectedCount
+    ) {
+
+        function updateWidgetSelection() {
+
+            const checked = document.querySelectorAll(
+                ".dashboard-widget-checkbox:checked"
+            );
+
+            const count = checked.length;
+
+            selectedCount.textContent = count;
+            deleteSelectedButton.disabled = count === 0;
+
+            selectAll.checked =
+                count === checkboxes.length && count > 0;
+
+            selectAll.indeterminate =
+                count > 0 && count < checkboxes.length;
+
+        }
+
+
+        function setDeleteMode(enabled) {
+
+            selectControls.forEach(function (control) {
+                control.style.display = enabled ? "flex" : "none";
+            });
+
+            selectAllWrapper.style.display =
+                enabled ? "flex" : "none";
+
+            deleteSelectedButton.style.display =
+                enabled ? "inline-flex" : "none";
+
+            cancelDeleteButton.style.display =
+                enabled ? "inline-flex" : "none";
+
+            toggleDeleteButton.style.display =
+                enabled ? "none" : "inline-flex";
+
+
+            // Prevent layout editing while selecting widgets
+
+            if (editButton) {
+                editButton.disabled = enabled;
+            }
+
+
+            if (!enabled) {
+
+                checkboxes.forEach(function (checkbox) {
+                    checkbox.checked = false;
+                });
+
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+
+                updateWidgetSelection();
+
+            }
+
+        }
+
+
+        // Individual checkbox
+
+        checkboxes.forEach(function (checkbox) {
+
+            checkbox.addEventListener(
+                "change",
+                updateWidgetSelection
+            );
+
+        });
+
+
+        // Select All
+
+        selectAll.addEventListener("change", function () {
+
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = selectAll.checked;
+            });
+
+            updateWidgetSelection();
+
+        });
+
+
+        // Enter Delete Mode
+
+        toggleDeleteButton.addEventListener("click", function () {
+            setDeleteMode(true);
+        });
+
+
+        // Cancel Delete Mode
+
+        cancelDeleteButton.addEventListener("click", function () {
+            setDeleteMode(false);
+        });
+
+
+        updateWidgetSelection();
+
+    }
+
+});
+</script>
+
+{% endblock %}
