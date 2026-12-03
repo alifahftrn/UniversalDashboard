@@ -1,0 +1,674 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Query Builder | Universal Dashboard Studio
+{% endblock %}
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/query_builder.css' %}">
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Query Builder</h1>
+    <p>Build analytical queries using your internal datasets.</p>
+</div>
+
+<section class="panel">
+
+    <h2>Dataset Selection</h2>
+
+    <div class="form-group">
+        <label for="dataset">Select Dataset</label>
+        <select id="dataset" class="form-control">
+            <option value="">Select dataset...</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="groupBy">Group By</label>
+        <select id="groupBy" class="form-control" disabled>
+            <option value="">Select column...</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="measure">Measure Column</label>
+        <select id="measure" class="form-control" disabled>
+            <option value="">Select column...</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="operation">Aggregation</label>
+        <select id="operation" class="form-control">
+            <option value="SUM">SUM</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="filterColumn">Filter Column (Optional)</label>
+        <select id="filterColumn" class="form-control" disabled>
+            <option value="">No Filter</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="filterOperator">Filter Operator</label>
+        <select id="filterOperator" class="form-control" disabled>
+            <option value="=">=</option>
+            <option value="!=">!=</option>
+            <option value=">">&gt;</option>
+            <option value="<">&lt;</option>
+            <option value=">=">&gt;=</option>
+            <option value="<=">&lt;=</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="filterValue">Filter Value</label>
+        <input
+            type="text"
+            id="filterValue"
+            class="form-control"
+            placeholder="Enter filter value..."
+            disabled
+        >
+    </div>
+
+    <button type="button" id="btnPreview">
+        Preview Query
+    </button>
+
+</section>
+
+<section class="panel">
+
+    <h2>Query Results</h2>
+
+    <div id="queryMessage">
+        Configure your query and click Preview Query.
+    </div>
+
+    <div id="queryResults"></div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================================
+    // 1. HTML ELEMENTS
+    // =====================================================
+
+    const datasetSelect = document.getElementById("dataset");
+    const groupBySelect = document.getElementById("groupBy");
+    const measureSelect = document.getElementById("measure");
+    const operationSelect = document.getElementById("operation");
+    const filterColumnSelect = document.getElementById("filterColumn");
+    const filterOperatorSelect = document.getElementById("filterOperator");
+    const filterValueInput = document.getElementById("filterValue");
+
+    const queryMessage = document.getElementById("queryMessage");
+    const queryResults = document.getElementById("queryResults");
+    const btnPreview = document.getElementById("btnPreview");
+
+    // Pastikan seluruh elemen tersedia.
+    if (
+        !datasetSelect ||
+        !groupBySelect ||
+        !measureSelect ||
+        !operationSelect ||
+        !queryMessage ||
+        !queryResults ||
+        !btnPreview ||
+        !filterColumnSelect ||
+        !filterOperatorSelect ||
+        !filterValueInput
+    ) {
+        console.error("Query Builder: Elemen HTML tidak ditemukan.");
+        return;
+    }
+
+    let columnRequestController = null;
+
+    // =====================================================
+    // 2. HELPER FUNCTIONS
+    // =====================================================
+
+    function showMessage(message) {
+        queryMessage.textContent = message;
+    }
+
+    function resetSelect(element, placeholder) {
+
+        element.innerHTML = "";
+
+        const option = document.createElement("option");
+
+        option.value = "";
+        option.textContent = placeholder;
+
+        element.appendChild(option);
+    }
+
+    function getCookie(name) {
+
+        const cookies = document.cookie
+            ? document.cookie.split(";")
+            : [];
+
+        for (const item of cookies) {
+
+            const cookie = item.trim();
+
+            if (cookie.startsWith(name + "=")) {
+                return decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+            }
+        }
+
+        return null;
+    }
+
+    async function parseResponse(response) {
+
+        const contentType = response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "Server tidak mengembalikan JSON. HTTP " +
+                response.status
+            );
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            const message =
+                data.error?.message ||
+                data.error ||
+                data.message ||
+                "Request gagal. HTTP " + response.status;
+
+            throw new Error(message);
+        }
+
+        return data;
+    }
+
+    // =====================================================
+    // 3. LOAD DATASETS
+    // GET /api/v1/datasets/
+    // =====================================================
+
+    async function loadDatasets() {
+
+        resetSelect(datasetSelect, "Loading datasets...");
+
+        datasetSelect.disabled = true;
+
+        try {
+
+            const response = await fetch("/api/v1/datasets/", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin"
+            });
+
+            const data = await parseResponse(response);
+
+            if (!Array.isArray(data.datasets)) {
+                throw new Error(
+                    "Format response dataset tidak valid."
+                );
+            }
+
+            resetSelect(datasetSelect, "Select dataset...");
+
+            if (data.datasets.length === 0) {
+
+                showMessage("Belum ada dataset yang tersedia.");
+                return;
+            }
+
+            data.datasets.forEach(dataset => {
+
+                if (!dataset.id || !dataset.name) {
+                    return;
+                }
+
+                const option = document.createElement("option");
+
+                option.value = dataset.id;
+                option.textContent = dataset.name;
+
+                datasetSelect.appendChild(option);
+            });
+
+            showMessage(
+                "Dataset berhasil dimuat. Silakan pilih dataset."
+            );
+
+        } catch (error) {
+
+            console.error("Dataset API Error:", error);
+
+            showMessage(error.message);
+
+        } finally {
+
+            datasetSelect.disabled = false;
+        }
+    }
+
+    // =====================================================
+    // 4. LOAD DATASET COLUMNS
+    // GET /api/v1/datasets/{dataset_id}/columns/
+    // =====================================================
+
+    async function loadDatasetColumns(datasetId) {
+
+        resetSelect(groupBySelect, "Select column...");
+        resetSelect(measureSelect, "Select column...");
+
+        groupBySelect.disabled = true;
+        measureSelect.disabled = true;
+
+        queryResults.innerHTML = "";
+
+        if (columnRequestController) {
+            columnRequestController.abort();
+            columnRequestController = null;
+        }
+
+        if (!datasetId) {
+
+            showMessage("Silakan pilih dataset terlebih dahulu.");
+            return;
+        }
+
+        columnRequestController = new AbortController();
+
+        showMessage("Memuat metadata kolom dataset...");
+
+        try {
+
+            const response = await fetch(
+                `/api/v1/datasets/${encodeURIComponent(datasetId)}/columns/`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin",
+                    signal: columnRequestController.signal
+                }
+            );
+
+            const data = await parseResponse(response);
+
+            if (!Array.isArray(data.columns)) {
+                throw new Error(
+                    "Format metadata kolom tidak valid."
+                );
+            }
+
+            if (data.columns.length === 0) {
+
+                showMessage(
+                    "Dataset belum memiliki metadata kolom."
+                );
+
+                return;
+            }
+
+            let groupCount = 0;
+            let measureCount = 0;
+
+            data.columns.forEach(column => {
+
+                if (!column.key || !column.type) {
+                    return;
+                }
+
+                const type = String(column.type).toLowerCase();
+
+                // GROUP BY: kolom kategorikal dan waktu.
+                if (
+                    ["string", "date", "datetime"].includes(type)
+                ) {
+
+                    const option = document.createElement("option");
+
+                    option.value = column.key;
+                    option.textContent = column.key;
+
+                    groupBySelect.appendChild(option);
+
+                    groupCount++;
+                }
+
+                // MEASURE: kolom numerik.
+                if (
+                    ["integer", "decimal"].includes(type)
+                ) {
+
+                    const option = document.createElement("option");
+
+                    option.value = column.key;
+                    option.textContent = column.key;
+
+                    measureSelect.appendChild(option);
+
+                    measureCount++;
+                }
+
+            });
+
+            groupBySelect.disabled = groupCount === 0;
+            measureSelect.disabled = measureCount === 0;
+
+            if (groupCount === 0 || measureCount === 0) {
+
+                showMessage(
+                    "Metadata berhasil dimuat, tetapi kolom Group By " +
+                    "atau Measure belum memenuhi persyaratan."
+                );
+
+                return;
+            }
+
+            showMessage(
+                "Metadata dataset " + data.dataset_name +
+                " berhasil dimuat. Group By: " + groupCount +
+                ", Measure: " + measureCount + "."
+            );
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            console.error("Dataset Columns API Error:", error);
+
+            showMessage(error.message);
+
+        } finally {
+
+            columnRequestController = null;
+        }
+    }
+
+    // =====================================================
+    // 5. EVENT: DATASET CHANGED
+    // =====================================================
+
+    datasetSelect.addEventListener("change", function () {
+
+        loadDatasetColumns(this.value);
+
+    });
+
+    // =====================================================
+    // 6. PREVIEW QUERY
+    // POST /api/v1/queries/preview/
+    // =====================================================
+
+    btnPreview.addEventListener("click", async function () {
+
+        const datasetId = datasetSelect.value;
+        const groupBy = groupBySelect.value;
+        const measure = measureSelect.value;
+        const aggregation = operationSelect.value;
+
+        // ---------------------------------------------
+        // VALIDATION FRONTEND
+        // ---------------------------------------------
+
+        if (!datasetId) {
+            showMessage("Silakan pilih dataset terlebih dahulu.");
+            return;
+        }
+
+        if (!groupBy) {
+            showMessage("Silakan pilih Group By.");
+            return;
+        }
+
+        if (!measure) {
+            showMessage("Silakan pilih Measure Column.");
+            return;
+        }
+
+        if (!aggregation) {
+            showMessage("Silakan pilih Aggregation.");
+            return;
+        }
+
+        if (groupBy === measure) {
+            showMessage(
+                "Group By dan Measure Column tidak boleh sama."
+            );
+            return;
+        }
+
+        const csrfToken = getCookie("csrftoken");
+
+        if (!csrfToken) {
+            showMessage(
+                "CSRF token tidak ditemukan. Silakan refresh halaman."
+            );
+            return;
+        }
+
+        // ---------------------------------------------
+        // REQUEST PAYLOAD
+        // ---------------------------------------------
+
+        const payload = {
+            dataset_id: datasetId,
+            group_by: groupBy,
+            measures: [
+                {
+                    column: measure,
+                    aggregation: aggregation
+                }
+            ],
+            filters: [],
+            limit: 100
+        };
+
+                console.log(
+            "Aggregation:",
+            payload.measures[0].aggregation
+        );
+
+        console.log("Full Payload:", payload);
+
+        console.log("Query Preview Payload:", payload);
+
+        // ---------------------------------------------
+        // SEND REQUEST
+        // ---------------------------------------------
+
+        btnPreview.disabled = true;
+
+        showMessage("Memproses query...");
+        queryResults.innerHTML = "";
+
+        try {
+
+            const response = await fetch(
+                "/api/v1/queries/preview/",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            const data = await parseResponse(response);
+
+            renderQueryResults(data);
+
+        } catch (error) {
+
+            console.error("Query Preview Error:", error);
+
+            showMessage(error.message);
+
+        } finally {
+
+            btnPreview.disabled = false;
+        }
+
+    });
+
+    // =====================================================
+    // 7. RENDER QUERY RESULTS
+    // =====================================================
+
+    
+function renderQueryResults(data) {
+
+    queryResults.innerHTML = "";
+
+    if (
+        !Array.isArray(data.columns) ||
+        !Array.isArray(data.rows)
+    ) {
+        showMessage(
+            "Response query tidak memiliki struktur data yang valid."
+        );
+        return;
+    }
+
+    // RESULTS SUMMARY
+    const summary = document.createElement("div");
+    summary.className = "qb-results-summary";
+
+    const count = document.createElement("div");
+    count.className = "qb-result-count";
+
+    const strong = document.createElement("strong");
+    strong.textContent = data.rows.length + " rows";
+
+    count.appendChild(strong);
+    count.appendChild(document.createTextNode(" returned"));
+
+    const badge = document.createElement("span");
+    badge.className = "qb-result-badge";
+    badge.textContent = data.truncated ? "LIMIT REACHED" : "QUERY SUCCESS";
+
+    summary.appendChild(count);
+    summary.appendChild(badge);
+
+    queryResults.appendChild(summary);
+
+    // TABLE WRAPPER
+    const wrapper = document.createElement("div");
+    wrapper.className = "qb-table-wrapper";
+
+    const table = document.createElement("table");
+    table.className = "qb-table";
+
+    // TABLE HEADER
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    data.columns.forEach(column => {
+
+        const th = document.createElement("th");
+        th.textContent = column;
+
+        headerRow.appendChild(th);
+
+    });
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    // TABLE BODY
+    const tbody = document.createElement("tbody");
+
+    if (data.rows.length === 0) {
+
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+
+        td.colSpan = Math.max(data.columns.length, 1);
+        td.className = "qb-empty";
+        td.textContent = "No data found.";
+
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+
+    } else {
+
+        data.rows.forEach(row => {
+
+            const tr = document.createElement("tr");
+
+            data.columns.forEach(column => {
+
+                const td = document.createElement("td");
+                const value = row[column];
+
+                td.textContent =
+                    value !== null && value !== undefined
+                    ? String(value)
+                    : "-";
+
+                tr.appendChild(td);
+
+            });
+
+            tbody.appendChild(tr);
+
+        });
+
+    }
+
+    table.appendChild(tbody);
+    wrapper.appendChild(table);
+
+    queryResults.appendChild(wrapper);
+
+    showMessage(
+        "Query berhasil dijalankan. Total baris: " +
+        data.rows.length +
+        (data.truncated ? " (hasil dipotong)." : ".")
+    );
+
+    console.log("Query Preview Result:", data);
+}
+
+
+    // =====================================================
+    // 8. INITIALIZE
+    // =====================================================
+
+    resetSelect(groupBySelect, "Select column...");
+    resetSelect(measureSelect, "Select column...");
+
+    groupBySelect.disabled = true;
+    measureSelect.disabled = true;
+
+    loadDatasets();
+
+});
+</script>
+
+{% endblock %}
