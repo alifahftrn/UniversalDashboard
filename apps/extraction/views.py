@@ -246,11 +246,9 @@ def extraction_upload(request):
 
 @ensure_csrf_cookie
 def data_sources_page(request):
-    """
-    GET /data-sources/ -> Halaman UI Data Sources (menggantikan placeholder).
-    """
     if not request.user.is_authenticated:
         return redirect(f"/admin/login/?next={request.path}")
 
-    context = get_page_context("data-sources")
+    # ✅ TAMBAHKAN request.user di sini
+    context = get_page_context("data-sources", request.user)
     return render(request, "extraction/data_sources.html", context)
