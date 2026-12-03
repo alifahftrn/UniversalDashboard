@@ -420,3 +420,35 @@ remain planned until implemented and tested.
 
 Changes to shared interfaces require review by
 the producer, consumer, and PIC 1 before merging.
+
+## 9. Revised ETL Ownership
+
+Revision date: 2026-12-03.
+
+PIC 2 owns end-to-end ETL orchestration, scheduling,
+execution, retry, recovery, and incremental extraction.
+
+PIC 3 owns dataset metadata, dataset versioning,
+physical storage, transformation, validation,
+and atomic dataset publication services.
+
+PIC 2 orchestrates the ETL pipeline using the
+services provided by PIC 3.
+
+PIC 1 owns shared integration contracts, security,
+analytical storage, Data Mart, OLAP optimization,
+and cross-module integration.
+
+PIC 4 owns dashboard, visualization, and export.
+
+No separate or duplicate ETL pipeline may be
+implemented by PIC 1 or PIC 3.
+
+This section supersedes conflicting ownership
+assignments in earlier sections.
+
+Existing API contracts, security rules, dataset
+versioning, and atomic publication requirements
+remain applicable.
+
+Detailed service boundaries require cross-PIC review.
