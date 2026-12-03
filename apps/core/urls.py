@@ -46,8 +46,7 @@ urlpatterns = [
 
     path(
         "query/",
-        views.placeholder,
-        {"page": "query-builder"},
+        views.query_builder,
         name="query-builder",
     ),
 

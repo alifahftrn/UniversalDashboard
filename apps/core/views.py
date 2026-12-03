@@ -128,3 +128,12 @@ def placeholder(request, page):
     context = get_page_context(page)
 
     return render(request, "core/placeholder.html", context)
+
+def query_builder(request):
+    context = get_page_context("query-builder")
+
+    return render(
+        request,
+        "core/query_builder.html",
+        context
+    )
